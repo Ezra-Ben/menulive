@@ -1,55 +1,100 @@
 package com.example.menulive
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.menulive.navigation.AppScreen
-import com.example.menulive.ui.theme.BgColor
+import com.example.menulive.ui.components.BottomNavigationBar
+import com.example.menulive.ui.navigation.Screen
 import com.example.menulive.ui.screens.*
+import com.example.menulive.ui.theme.MenuLiveTheme
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            AppRoot()
+            MenuLiveTheme {
+                val navController = rememberNavController()
+
+                // track current route to hide bottom bar on auth screens
+                val currentRoute = navController
+                    .currentBackStackEntryAsState().value?.destination?.route
+
+                val authScreens = listOf(
+                    AppScreen.SignIn.name,
+                    AppScreen.CreateAccount.name,
+                    AppScreen.EnableLocation.name
+                )
+
+                val showBottomBar = currentRoute !in authScreens
+
+                Scaffold(
+                    modifier  = Modifier.fillMaxSize(),
+                    bottomBar = {
+                        // only show bottom nav after user has logged in
+                        if (showBottomBar) {
+                            BottomNavigationBar(navController = navController)
+                        }
+                    }
+                ) { innerPadding ->
+                    NavHost(
+                        navController    = navController,
+                        startDestination = AppScreen.SignIn.name, // start with auth
+                        modifier         = Modifier.padding(innerPadding)
+                    ) {
+                        // YOUR auth screens
+                        composable(AppScreen.SignIn.name) {
+                            SignInScreen(
+                                onSignIn = { navController.navigate(AppScreen.EnableLocation.name) },
+                                onSignUp = { navController.navigate(AppScreen.CreateAccount.name) }
+                            )
+                        }
+                        composable(AppScreen.CreateAccount.name) {
+                            CreateAccountScreen(
+                                onSignUp = { navController.navigate(AppScreen.EnableLocation.name) }
+                            )
+                        }
+                        composable(AppScreen.EnableLocation.name) {
+                            EnableLocationScreen(
+                                onAllow = { navController.navigate(Screen.Home.route) },
+                                onSkip = { navController.navigate(Screen.Home.route) }
+                            )
+                        }
+                        composable(Screen.Home.route) {
+                            PlaceholderScreen("Home")
+                        }
+                        composable(Screen.Search.route) {
+                            PlaceholderScreen("Search")
+                        }
+                        composable(Screen.Orders.route) {
+                            PlaceholderScreen("Orders")
+                        }
+                        composable(Screen.Profile.route) {
+                            ProfileScreen()
+                        }
+                    }
+                }
+            }
         }
     }
 }
+
 @Composable
-fun AppRoot() {
-    val navController = rememberNavController()
+fun PlaceholderScreen(name: String) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BgColor)
+        modifier         = Modifier.fillMaxSize(),
+        contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
-        NavHost(
-            navController    = navController,
-            startDestination = AppScreen.SignIn.name
-        ) {
-            composable(AppScreen.SignIn.name) {
-                SignInScreen(
-                    onSignIn = { navController.navigate(AppScreen.EnableLocation.name) },
-                    onSignUp = { navController.navigate(AppScreen.CreateAccount.name) }
-                )
-            }
-            composable(AppScreen.CreateAccount.name) {
-                CreateAccountScreen(
-                    onSignUp = { navController.navigate(AppScreen.EnableLocation.name) }
-                )
-            }
-            composable(AppScreen.EnableLocation.name) {
-                EnableLocationScreen(
-                    onAllow = { },
-                    onSkip  = { }
-                )
-            }
-        }
+        Text(text = "$name Content")
     }
 }
