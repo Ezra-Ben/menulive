@@ -10,14 +10,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.menulive.ui.theme.*
 
 @Composable
 fun AuthTextField(
@@ -32,18 +30,18 @@ fun AuthTextField(
         value                = value,
         onValueChange        = onValueChange,
         modifier             = Modifier.fillMaxWidth(),
-        placeholder          = { Text(placeholder, color = HintGray) },
-        leadingIcon          = { Icon(icon, contentDescription = null, tint = HintGray) },
+        placeholder          = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        leadingIcon          = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         visualTransformation = if (isPassword) PasswordVisualTransformation()
         else VisualTransformation.None,
         keyboardOptions      = KeyboardOptions(keyboardType = keyboardType),
         shape                = RoundedCornerShape(12.dp),
         singleLine           = true,
         colors               = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor    = Color.LightGray,
-            focusedBorderColor      = OrangePrimary,
-            unfocusedContainerColor = Color.White,
-            focusedContainerColor   = Color.White
+            unfocusedBorderColor    = MaterialTheme.colorScheme.outline,
+            focusedBorderColor      = MaterialTheme.colorScheme.primary,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            focusedContainerColor   = MaterialTheme.colorScheme.surface
         )
     )
 }
@@ -51,9 +49,9 @@ fun AuthTextField(
 @Composable
 fun OrDivider() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
-        Text("  Or continue with  ", color = HintGray, fontSize = 13.sp)
-        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
+        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
+        Text("  Or continue with  ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
     }
 }
 
@@ -63,10 +61,10 @@ fun GoogleButton() {
         onClick  = {},
         modifier = Modifier.fillMaxWidth().height(56.dp),
         shape    = RoundedCornerShape(16.dp),
-        border   = BorderStroke(1.dp, Color.LightGray)
+        border   = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
-        Icon(Icons.Default.AccountCircle, contentDescription = null, tint = DarkBrown)
+        Icon(Icons.Default.AccountCircle, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Google", color = DarkBrown, fontSize = 15.sp)
+        Text("Google", color = MaterialTheme.colorScheme.onBackground, fontSize = 15.sp)
     }
 }

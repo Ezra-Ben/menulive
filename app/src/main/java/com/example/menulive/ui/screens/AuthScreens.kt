@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -20,23 +19,22 @@ import androidx.compose.ui.unit.sp
 import com.example.menulive.ui.components.AuthTextField
 import com.example.menulive.ui.components.GoogleButton
 import com.example.menulive.ui.components.OrDivider
-import com.example.menulive.ui.theme.DarkBrown
-import com.example.menulive.ui.theme.HintGray
-import com.example.menulive.ui.theme.OrangePrimary
+
 @Composable
 fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {
     var phone    by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp)
     ) {
         Spacer(modifier = Modifier.height(56.dp))
-        Text("Welcome Back",        fontWeight = FontWeight.Bold, fontSize = 28.sp, color = DarkBrown)
-        Text("Sign in to continue", color = HintGray, fontSize = 14.sp)
+        Text("Welcome Back", fontWeight = FontWeight.Bold, fontSize = 28.sp, color = MaterialTheme.colorScheme.onBackground)
+        Text("Sign in to continue", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
         Spacer(modifier = Modifier.height(36.dp))
-        Text("Phone Number", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DarkBrown)
+        Text("Phone Number", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
         Spacer(modifier = Modifier.height(8.dp))
         AuthTextField(
             value         = phone,
@@ -46,7 +44,7 @@ fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {
             keyboardType  = KeyboardType.Phone
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Text("Password", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DarkBrown)
+        Text("Password", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
         Spacer(modifier = Modifier.height(8.dp))
         AuthTextField(
             value         = password,
@@ -58,13 +56,11 @@ fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {
         Spacer(modifier = Modifier.height(36.dp))
         Button(
             onClick  = onSignIn,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape  = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary)
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape    = RoundedCornerShape(16.dp),
+            colors   = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("Sign In", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Sign In", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         Spacer(modifier = Modifier.height(28.dp))
         OrDivider()
@@ -76,32 +72,33 @@ fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            Text("Don't have an account? ", color = HintGray, fontSize = 14.sp)
+            Text("Don't have an account? ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             TextButton(
                 onClick        = onSignUp,
                 contentPadding = PaddingValues(0.dp)
             ) {
-                Text("Sign Up", color = OrangePrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Sign Up", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
     }
 }
+
 @Composable
 fun CreateAccountScreen(onSignUp: () -> Unit) {
     var email    by remember { mutableStateOf("") }
     var phone    by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp)
     ) {
         Spacer(modifier = Modifier.height(56.dp))
-
-        Text("Create Account",         fontWeight = FontWeight.Bold, fontSize = 28.sp, color = DarkBrown)
-        Text("Sign up to get started", color = HintGray, fontSize = 14.sp)
+        Text("Create Account", fontWeight = FontWeight.Bold, fontSize = 28.sp, color = MaterialTheme.colorScheme.onBackground)
+        Text("Sign up to get started", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
         Spacer(modifier = Modifier.height(36.dp))
-        Text("Email", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DarkBrown)
+        Text("Email", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
         Spacer(modifier = Modifier.height(8.dp))
         AuthTextField(
             value         = email,
@@ -111,7 +108,7 @@ fun CreateAccountScreen(onSignUp: () -> Unit) {
             keyboardType  = KeyboardType.Email
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Text("Phone Number", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DarkBrown)
+        Text("Phone Number", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
         Spacer(modifier = Modifier.height(8.dp))
         AuthTextField(
             value         = phone,
@@ -121,7 +118,7 @@ fun CreateAccountScreen(onSignUp: () -> Unit) {
             keyboardType  = KeyboardType.Phone
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Text("Password", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DarkBrown)
+        Text("Password", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
         Spacer(modifier = Modifier.height(8.dp))
         AuthTextField(
             value         = password,
@@ -133,13 +130,11 @@ fun CreateAccountScreen(onSignUp: () -> Unit) {
         Spacer(modifier = Modifier.height(36.dp))
         Button(
             onClick  = onSignUp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape  = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary)
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape    = RoundedCornerShape(16.dp),
+            colors   = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("Sign Up", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Sign Up", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         Spacer(modifier = Modifier.height(28.dp))
         OrDivider()
@@ -147,65 +142,60 @@ fun CreateAccountScreen(onSignUp: () -> Unit) {
         GoogleButton()
     }
 }
+
 @Composable
 fun EnableLocationScreen(onAllow: () -> Unit, onSkip: () -> Unit) {
     Column(
-        modifier            = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
+        modifier            = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
             modifier         = Modifier
                 .size(120.dp)
-                .background(Color(0xFFFAE0CC), CircleShape),
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector        = Icons.Default.LocationOn,
                 contentDescription = null,
                 modifier           = Modifier.size(56.dp),
-                tint               = OrangePrimary
+                tint               = MaterialTheme.colorScheme.primary
             )
         }
         Spacer(modifier = Modifier.height(32.dp))
-        Text("Enable Location", fontWeight = FontWeight.Bold, fontSize = 24.sp, color = DarkBrown)
+        Text("Enable Location", fontWeight = FontWeight.Bold, fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             "To find the best restaurants near you, we need access to your location.",
-            color     = HintGray,
+            color     = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             fontSize  = 14.sp
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             "You can always change this in settings.",
-            color     = HintGray,
+            color     = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             fontSize  = 14.sp
         )
         Spacer(modifier = Modifier.height(48.dp))
         Button(
             onClick  = onAllow,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape  = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary)
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape    = RoundedCornerShape(16.dp),
+            colors   = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text("Allow Location Access", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Allow Location Access", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(
             onClick  = onSkip,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape  = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, Color.LightGray)
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape    = RoundedCornerShape(16.dp),
+            border   = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
-            Text("Skip for Now", color = DarkBrown, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Skip for Now", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
     }
 }
