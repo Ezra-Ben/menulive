@@ -16,9 +16,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.menulive.ui.components.AuthTextField
-import com.example.menulive.ui.components.GoogleButton
-import com.example.menulive.ui.components.OrDivider
+import com.example.menulive.ui.components.auth.AuthTextField
+import com.example.menulive.ui.components.auth.GoogleButton
+import com.example.menulive.ui.components.auth.OrDivider
 
 @Composable
 fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {

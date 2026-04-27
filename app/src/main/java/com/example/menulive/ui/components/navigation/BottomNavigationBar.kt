@@ -1,4 +1,4 @@
-package com.example.menulive.ui.components
+package com.example.menulive.ui.components.navigation
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -29,7 +29,7 @@ fun BottomNavigationBar(navController: NavController) {
                         navController.graph.startDestinationRoute?.let { route ->
                             popUpTo(route) {
                                 saveState = true
-                            }
+                             }
                         }
                         // Avoid multiple copies of the same destination when
                         // Reselecting the same item

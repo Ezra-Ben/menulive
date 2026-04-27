@@ -18,7 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.menulive.navigation.AppScreen
-import com.example.menulive.ui.components.BottomNavigationBar
+import com.example.menulive.ui.components.navigation.BottomNavigationBar
 import com.example.menulive.ui.navigation.Screen
 import com.example.menulive.ui.screens.CreateAccountScreen
 import com.example.menulive.ui.screens.EnableLocationScreen
@@ -99,9 +99,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Home.route) {
-                            HomeScreen(
-                                paddingValues = innerPadding
-                            )
+                            HomeScreen(paddingValues = innerPadding)
                         }
 
                         composable(Screen.Search.route) {
@@ -113,7 +111,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Profile.route) {
-                            ProfileScreen()
+                            ProfileScreen(modifier = Modifier)
                         }
                     }
                 }

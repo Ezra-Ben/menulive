@@ -1,4 +1,4 @@
-package com.example.menulive.ui.components
+package com.example.menulive.ui.components.auth
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*

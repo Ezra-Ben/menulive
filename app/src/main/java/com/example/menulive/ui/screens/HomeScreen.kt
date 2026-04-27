@@ -17,18 +17,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.menulive.ui.components.CategoryCard
-import com.example.menulive.ui.components.FoodCard
-import com.example.menulive.ui.components.HomeHeader
-import com.example.menulive.ui.components.HomeSearchBar
-import com.example.menulive.ui.components.RestaurantCard
+import com.example.menulive.ui.components.home.CategoryCard
+import com.example.menulive.ui.components.home.FoodCard
+import com.example.menulive.ui.components.home.HomeHeader
+import com.example.menulive.ui.components.home.HomeSearchBar
+import com.example.menulive.ui.components.home.RestaurantCard
 import com.example.menulive.viewmodel.HomeViewModel
 
 @Composable
-fun HomeScreen(
-    paddingValues: PaddingValues,
-    viewModel: HomeViewModel = viewModel()
-) {
+fun HomeScreen(paddingValues: PaddingValues, viewModel: HomeViewModel = viewModel()) {
 
     val uiState by viewModel.uiState.collectAsState()
 

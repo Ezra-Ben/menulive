@@ -1,4 +1,4 @@
-package com.example.menulive.ui.components
+package com.example.menulive.ui.components.home
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
