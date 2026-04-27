@@ -29,8 +29,7 @@ fun AuthTextField(
     OutlinedTextField(
         value                = value,
         onValueChange        = onValueChange,
-        modifier             = Modifier.fillMaxWidth(),
-        placeholder          = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier             = Modifier.fillMaxWidth(),placeholder          = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         leadingIcon          = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         visualTransformation = if (isPassword) PasswordVisualTransformation()
         else VisualTransformation.None,

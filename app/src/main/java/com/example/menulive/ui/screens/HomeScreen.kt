@@ -1,23 +1,27 @@
 package com.example.menulive.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.menulive.ui.components.CategoryCard
+import com.example.menulive.ui.components.FoodCard
+import com.example.menulive.ui.components.HomeHeader
+import com.example.menulive.ui.components.HomeSearchBar
+import com.example.menulive.ui.components.RestaurantCard
 import com.example.menulive.viewmodel.HomeViewModel
 
 @Composable
@@ -28,71 +32,89 @@ fun HomeScreen(
 
     val uiState by viewModel.uiState.collectAsState()
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState())
     ) {
 
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = "Find Your Food",
-                style = MaterialTheme.typography.headlineSmall
+        HomeHeader()
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        HomeSearchBar(
+            query = uiState.searchQuery,
+            onQueryChange = {
+                viewModel.onSearchQueryChange(it)
+            }
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        androidx.compose.material3.Text("Categories")
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState())
+        ) {
+            uiState.categories.forEach { category ->
+
+                CategoryCard(
+                    icon = category.icon,
+                    title = category.name
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        androidx.compose.material3.Text("Popular Foods")
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState())
+        ) {
+            uiState.filteredFoods.forEach { food ->
+
+                val restaurant = uiState.restaurants.find {
+                    it.id == food.restaurantId
+                }
+
+                FoodCard(
+                    title = food.name,
+                    price = "${food.price} UGX",
+                    restaurant = restaurant?.name ?: "",
+                    image = food.image
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        androidx.compose.material3.Text("Nearby Restaurants")
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        uiState.restaurants.forEach { restaurant ->
+
+            RestaurantCard(
+                name = restaurant.name,
+                type = restaurant.category,
+                distance = "${restaurant.distance} km",
+                image = restaurant.image
             )
+
+            Spacer(modifier = Modifier.height(10.dp))
         }
 
-        item {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = {
-                    viewModel.onSearchQueryChange(it)
-                },
-                modifier = Modifier.fillMaxSize(),
-                label = { Text("Search food or restaurant") }
-            )
-        }
-
-        item {
-            Text(
-                text = "Categories",
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-
-        items(uiState.categories) { category ->
-            Text(text = "${category.icon} ${category.name}")
-        }
-
-        item {
-            Text(
-                text = "Popular Foods",
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-
-        items(uiState.filteredFoods) { food ->
-            Text(text = "${food.name} - ${food.price} UGX")
-        }
-
-        item {
-            Text(
-                text = "Nearby Restaurants",
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-
-        items(uiState.restaurants) { restaurant ->
-            Text(
-                text = "${restaurant.name} • ${restaurant.distance} km"
-            )
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-        }
+        // Added a final spacer to ensure content isn't cramped at the very bottom
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
