@@ -7,11 +7,35 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.ui.graphics.vector.ImageVector
 
-sealed class Screen(val route: String, val label: String, val icon: ImageVector) {
-    object Home : Screen("home", "Home", Icons.Default.Home)
-    object Search : Screen("search", "Search", Icons.Default.Search)
-    object Orders : Screen("orders", "Orders", Icons.Default.ShoppingBag)
-    object Profile : Screen("profile", "Profile", Icons.Default.Person)
+sealed class Screen(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+) {
+
+    object Home : Screen(
+        route = "home",
+        label = "Home",
+        icon = Icons.Default.Home
+    )
+
+    object Search : Screen(
+        route = "search",
+        label = "Search",
+        icon = Icons.Default.Search
+    )
+
+    object Orders : Screen(
+        route = "orders",
+        label = "Orders",
+        icon = Icons.Default.ShoppingBag
+    )
+
+    object Profile : Screen(
+        route = "profile",
+        label = "Profile",
+        icon = Icons.Default.Person
+    )
 }
 
 val navItems = listOf(
