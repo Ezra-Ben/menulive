@@ -23,7 +23,9 @@ import com.example.menulive.ui.navigation.Screen
 import com.example.menulive.ui.screens.CreateAccountScreen
 import com.example.menulive.ui.screens.EnableLocationScreen
 import com.example.menulive.ui.screens.HomeScreen
+import com.example.menulive.ui.screens.OrderHistoryScreen
 import com.example.menulive.ui.screens.ProfileScreen
+import com.example.menulive.ui.screens.SearchScreen
 import com.example.menulive.ui.screens.SignInScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
 
@@ -103,11 +105,11 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Search.route) {
-                            PlaceholderScreen("Search")
+                            SearchScreen()
                         }
 
                         composable(Screen.Orders.route) {
-                            PlaceholderScreen("Orders")
+                            OrderHistoryScreen()
                         }
 
                         composable(Screen.Profile.route) {
