@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.menulive.ui.navigation.navItems
+import com.example.menulive.ui.components.navigation.navItems
 
 @Composable
 fun BottomNavigationBar(navController: NavController) {

@@ -22,5 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Menu Live"
+rootProject.name = "Menulive"
 include(":app")
+ 
