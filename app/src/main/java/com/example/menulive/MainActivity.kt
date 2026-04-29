@@ -17,16 +17,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.menulive.navigation.AppScreen
+import com.example.menulive.ui.components.auth.AppScreen
 import com.example.menulive.ui.components.navigation.BottomNavigationBar
-import com.example.menulive.ui.navigation.Screen
-import com.example.menulive.ui.screens.CreateAccountScreen
-import com.example.menulive.ui.screens.EnableLocationScreen
-import com.example.menulive.ui.screens.HomeScreen
-import com.example.menulive.ui.screens.OrderHistoryScreen
-import com.example.menulive.ui.screens.ProfileScreen
-import com.example.menulive.ui.screens.SearchScreen
-import com.example.menulive.ui.screens.SignInScreen
+import com.example.menulive.ui.components.navigation.Screen
+import com.example.menulive.ui.components.auth.CreateAccountScreen
+import com.example.menulive.ui.components.auth.EnableLocationScreen
+import com.example.menulive.ui.customer.HomeScreen
+import com.example.menulive.ui.customer.OrderHistoryScreen
+import com.example.menulive.ui.customer.ProfileScreen
+import com.example.menulive.ui.customer.SearchScreen
+import com.example.menulive.ui.components.auth.SignInScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
 
 class MainActivity : ComponentActivity() {
