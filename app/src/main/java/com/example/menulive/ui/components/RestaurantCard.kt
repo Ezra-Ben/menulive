@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -34,49 +37,77 @@ fun RestaurantCard(
     onClick: () -> Unit = {}
 ) {
 
-    Row(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Color(0xFFE6D5C3), RoundedCornerShape(16.dp))
-            .background(Color.White, RoundedCornerShape(16.dp))
-            .clickable { onClick() }
-            .padding(10.dp),
+            .clickable { onClick() },
 
-        verticalAlignment = Alignment.CenterVertically
+        shape = RoundedCornerShape(16.dp),
+
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
     ) {
 
-        Image(
-            painter = painterResource(id = image),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-
+        Row(
             modifier = Modifier
-                .size(80.dp)
-                .clip(RoundedCornerShape(12.dp))
-        )
+                .fillMaxWidth()
+                .border(
+                    width = 1.dp,
+                    color = Color(0xFFE6D5C3),
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .padding(10.dp),
 
-        Spacer(modifier = Modifier.width(10.dp))
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
-        Column {
+            Image(
+                painter = painterResource(id = image),
+                contentDescription = name,
+                contentScale = ContentScale.Crop,
 
-            Text(
-                text = name,
-                fontWeight = FontWeight.Bold
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(12.dp))
             )
 
-            Text(
-                text = type,
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
+            Spacer(modifier = Modifier.width(12.dp))
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
 
-            Text(
-                text = "⭐ 4.5 • $distance • Open now",
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
+                Text(
+                    text = name,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Text(
+                    text = type,
+                    fontSize = 12.sp,
+                    color = Color.Gray,
+                    maxLines = 1
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "⭐ 4.5  •  $distance  •  Open now",
+                    fontSize = 12.sp,
+                    color = Color(0xFF666666),
+                    maxLines = 1
+                )
+            }
         }
     }
 }

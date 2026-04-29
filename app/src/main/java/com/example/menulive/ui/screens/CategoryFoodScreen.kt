@@ -1,0 +1,113 @@
+package com.example.menulive.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.example.menulive.data.HomeData
+import com.example.menulive.ui.components.FoodCard
+import com.example.menulive.viewmodel.CategoryFoodsViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoryFoodsScreen(
+    categoryName: String,
+    navController: NavController,
+    viewModel: CategoryFoodsViewModel = viewModel()
+) {
+
+    LaunchedEffect(categoryName) {
+        viewModel.loadFoods(categoryName)
+    }
+
+    val uiState by viewModel.uiState.collectAsState()
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = categoryName,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                            navController.popBackStack()
+                        }
+                    ) {
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                }
+            )
+        }
+
+    ) { innerPadding ->
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 12.dp),
+
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+
+            contentPadding = PaddingValues(
+                top = 12.dp,
+                bottom = 20.dp
+            )
+        ) {
+
+            items(uiState.foods) { food ->
+
+                val restaurant =
+                    HomeData.restaurants.find {
+                        it.id == food.restaurantId
+                    }
+
+                FoodCard(
+                    title = food.name,
+                    price = "UGX ${food.price}",
+                    restaurant = restaurant?.name ?: "",
+                    image = food.image,
+
+                    onClick = {
+                        navController.navigate(
+                            "food_details/${food.id}"
+                        )
+                    }
+                )
+            }
+        }
+    }
+}

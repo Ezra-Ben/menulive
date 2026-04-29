@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -31,22 +32,28 @@ fun FoodCard(
     price: String,
     restaurant: String,
     image: Int,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit
 ) {
 
     Column(
         modifier = Modifier
             .width(180.dp)
-            .border(1.dp, Color(0xFFE6D5C3), RoundedCornerShape(16.dp))
-            .background(Color.White, RoundedCornerShape(16.dp))
+            .border(
+                width = 1.dp,
+                color = Color(0xFFE6D5C3),
+                shape = RoundedCornerShape(16.dp)
+            )
+            .background(
+                color = Color.White,
+                shape = RoundedCornerShape(16.dp)
+            )
             .clickable { onClick() }
     ) {
 
         Image(
             painter = painterResource(id = image),
-            contentDescription = null,
+            contentDescription = title,
             contentScale = ContentScale.Crop,
-
             modifier = Modifier
                 .fillMaxWidth()
                 .height(120.dp)
@@ -64,16 +71,20 @@ fun FoodCard(
 
             Text(
                 text = title,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             Text(
                 text = restaurant,
                 fontSize = 12.sp,
-                color = Color.Gray
+                color = Color.Gray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -82,21 +93,29 @@ fun FoodCard(
 
                 Text(
                     text = price,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = Color(0xFFE67E22)
                 )
 
                 Box(
                     modifier = Modifier
                         .background(
-                            Color(0xFFDFF5E1),
-                            RoundedCornerShape(6.dp)
+                            color = Color(0xFFDFF5E1),
+                            shape = RoundedCornerShape(20.dp)
                         )
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .padding(
+                            horizontal = 8.dp,
+                            vertical = 3.dp
+                        )
                 ) {
                     Text(
                         text = "Available",
-                        fontSize = 10.sp,
-                        color = Color(0xFF2E7D32)
+                        fontSize = 9.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
+                        color = Color(0xFF2E7D32),
+                        fontWeight = FontWeight.Medium
                     )
                 }
             }

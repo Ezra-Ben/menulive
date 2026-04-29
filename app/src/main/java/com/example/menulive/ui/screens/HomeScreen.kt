@@ -1,22 +1,17 @@
 package com.example.menulive.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.example.menulive.ui.components.CategoryCard
 import com.example.menulive.ui.components.FoodCard
 import com.example.menulive.ui.components.HomeHeader
@@ -26,7 +21,8 @@ import com.example.menulive.viewmodel.HomeViewModel
 
 @Composable
 fun HomeScreen(
-    paddingValues: PaddingValues,
+    navController: NavController,
+    paddingValues: PaddingValues = PaddingValues(0.dp),
     viewModel: HomeViewModel = viewModel()
 ) {
 
@@ -35,6 +31,7 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(paddingValues)
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -54,31 +51,36 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        androidx.compose.material3.Text("Categories")
+        Text("Categories")
 
         Spacer(modifier = Modifier.height(10.dp))
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.horizontalScroll(rememberScrollState())
         ) {
             uiState.categories.forEach { category ->
 
                 CategoryCard(
                     icon = category.icon,
-                    title = category.name
+                    title = category.name,
+                    onClick = {
+                        navController.navigate(
+                            "category/${category.name}"
+                        )
+                    }
                 )
+
+                Spacer(modifier = Modifier.width(12.dp))
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        androidx.compose.material3.Text("Popular Foods")
+        Text("Popular Foods")
 
         Spacer(modifier = Modifier.height(10.dp))
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.horizontalScroll(rememberScrollState())
         ) {
             uiState.filteredFoods.forEach { food ->
@@ -91,14 +93,21 @@ fun HomeScreen(
                     title = food.name,
                     price = "${food.price} UGX",
                     restaurant = restaurant?.name ?: "",
-                    image = food.image
+                    image = food.image,
+                    onClick = {
+                        navController.navigate(
+                            "food_details/${food.id}"
+                        )
+                    }
                 )
+
+                Spacer(modifier = Modifier.width(12.dp))
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        androidx.compose.material3.Text("Nearby Restaurants")
+        Text("Nearby Restaurants")
 
         Spacer(modifier = Modifier.height(10.dp))
 
@@ -108,13 +117,17 @@ fun HomeScreen(
                 name = restaurant.name,
                 type = restaurant.category,
                 distance = "${restaurant.distance} km",
-                image = restaurant.image
+                image = restaurant.image,
+                onClick = {
+                    navController.navigate(
+                        "restaurant/${restaurant.id}"
+                    )
+                }
             )
 
             Spacer(modifier = Modifier.height(10.dp))
         }
 
-        // Added a final spacer to ensure content isn't cramped at the very bottom
         Spacer(modifier = Modifier.height(16.dp))
     }
 }

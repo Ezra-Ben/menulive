@@ -6,7 +6,10 @@ data class Food(
     val price: Int,
     val restaurantId: Int,
     val image: Int,
-    val status: FoodStatus
+    val status: FoodStatus,
+    val category: String,
+    val description: String,
+    val rating: Double
 )
 
 enum class FoodStatus {

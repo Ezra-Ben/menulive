@@ -28,32 +28,55 @@ object HomeData {
     )
 
     val foods = listOf(
+
         Food(
             id = 1,
             name = "Grilled Chicken",
             price = 15000,
             restaurantId = 1,
             image = R.drawable.chicken,
-            status = FoodStatus.AVAILABLE
+            status = FoodStatus.AVAILABLE,
+            category = "Main Food",
+            description = "Juicy grilled chicken served with chips and fresh salad.",
+            rating = 4.7
         ),
+
         Food(
             id = 2,
             name = "Rice & Beans",
             price = 8000,
             restaurantId = 2,
             image = R.drawable.rice,
-            status = FoodStatus.AVAILABLE
+            status = FoodStatus.AVAILABLE,
+            category = "Main Food",
+            description = "Traditional rice and beans served hot with vegetables.",
+            rating = 4.3
         ),
+
         Food(
             id = 3,
             name = "Chicken Stew",
             price = 12000,
             restaurantId = 2,
             image = R.drawable.chicken,
-            status = FoodStatus.PREPARING
+            status = FoodStatus.PREPARING,
+            category = "Main Food",
+            description = "Rich chicken stew cooked with spices and served with rice.",
+            rating = 4.5
+        ),
+
+        Food(
+            id = 4,
+            name = "Mango Juice",
+            price = 6000,
+            restaurantId = 1,
+            image = R.drawable.juice,
+            status = FoodStatus.AVAILABLE,
+            category = "Drinks",
+            description = "Fresh mango juice blended with ice.",
+            rating = 5.0
         )
     )
-
     val categories = listOf(
         Category(1, "Main Food", "🍲"),
         Category(2, "Fast Food", "🍔"),

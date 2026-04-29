@@ -36,6 +36,11 @@ sealed class Screen(
         label = "Profile",
         icon = Icons.Default.Person
     )
+
+    object FoodDetails : Screen(
+        route = "food_details/{foodId}",
+        label = "Food",
+        icon= Icons.Default.Home)
 }
 
 val navItems = listOf(
