@@ -1,4 +1,4 @@
-package com.example.menulive.ui.components
+package com.example.menulive.ui.components.home
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,7 @@ fun HomeHeader() {
                 tint = Color(0xFFE67E22)
             )
 
-            Spacer(modifier = androidx.compose.ui.Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(4.dp))
 
             Text(
                 text = "Kampala, Nakasero",

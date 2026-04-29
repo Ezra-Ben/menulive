@@ -1,4 +1,4 @@
-package com.example.menulive.ui.components
+package com.example.menulive.ui.components.home
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

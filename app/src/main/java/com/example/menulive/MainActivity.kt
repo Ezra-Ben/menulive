@@ -19,18 +19,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.menulive.navigation.AppScreen
-import com.example.menulive.ui.components.BottomNavigationBar
+import com.example.menulive.ui.components.navigation.BottomNavigationBar
 import com.example.menulive.ui.navigation.Screen
+import com.example.menulive.ui.screens.CategoryFoodsScreen
 import com.example.menulive.ui.screens.CreateAccountScreen
 import com.example.menulive.ui.screens.EnableLocationScreen
-import com.example.menulive.ui.screens.HomeScreen
-import com.example.menulive.ui.screens.ProfileScreen
-import com.example.menulive.ui.screens.SignInScreen
 import com.example.menulive.ui.screens.FoodDetailsScreen
-import com.example.menulive.ui.screens.CategoryFoodsScreen
+import com.example.menulive.ui.screens.HomeScreen
+import com.example.menulive.ui.screens.OrderHistoryScreen
+import com.example.menulive.ui.screens.ProfileScreen
 import com.example.menulive.ui.screens.RestaurantFoodsScreen
+import com.example.menulive.ui.screens.SearchScreen
+import com.example.menulive.ui.screens.SignInScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
-
 
 class MainActivity : ComponentActivity() {
 
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
             MenuLiveTheme {
 
                 val navController = rememberNavController()
+
                 val currentRoute by navController.currentBackStackEntryAsState()
                 val route = currentRoute?.destination?.route
 
@@ -59,34 +61,48 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+
                     bottomBar = {
                         if (showBottomBar) {
                             BottomNavigationBar(navController)
                         }
                     }
+
                 ) { innerPadding ->
+
                     NavHost(
                         navController = navController,
                         startDestination = AppScreen.SignIn.name,
                         modifier = Modifier.fillMaxSize()
                     ) {
+
                         composable(AppScreen.SignIn.name) {
                             SignInScreen(
-                                onSignIn = { navController.navigate(AppScreen.EnableLocation.name) },
-                                onSignUp = { navController.navigate(AppScreen.CreateAccount.name) }
+                                onSignIn = {
+                                    navController.navigate(AppScreen.EnableLocation.name)
+                                },
+                                onSignUp = {
+                                    navController.navigate(AppScreen.CreateAccount.name)
+                                }
                             )
                         }
 
                         composable(AppScreen.CreateAccount.name) {
                             CreateAccountScreen(
-                                onSignUp = { navController.navigate(AppScreen.EnableLocation.name) }
+                                onSignUp = {
+                                    navController.navigate(AppScreen.EnableLocation.name)
+                                }
                             )
                         }
 
                         composable(AppScreen.EnableLocation.name) {
                             EnableLocationScreen(
-                                onAllow = { navController.navigate(Screen.Home.route) },
-                                onSkip = { navController.navigate(Screen.Home.route) }
+                                onAllow = {
+                                    navController.navigate(Screen.Home.route)
+                                },
+                                onSkip = {
+                                    navController.navigate(Screen.Home.route)
+                                }
                             )
                         }
 
@@ -98,37 +114,43 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Search.route) {
-                            PlaceholderScreen("Search", innerPadding)
+                            SearchScreen()
                         }
 
                         composable(Screen.Orders.route) {
-                            PlaceholderScreen("Orders", innerPadding)
+                            OrderHistoryScreen()
                         }
 
                         composable(Screen.Profile.route) {
-                            ProfileScreen(paddingValues = innerPadding)
+                            ProfileScreen()
                         }
 
-                        composable(route = "food_details/{foodId}") { backStackEntry ->
-                            val id = backStackEntry.arguments?.getString("foodId")?.toIntOrNull() ?: 0
+                        composable("food_details/{foodId}") { backStackEntry ->
+
+                            val foodId =
+                                backStackEntry.arguments
+                                    ?.getString("foodId")
+                                    ?.toIntOrNull() ?: 0
+
                             FoodDetailsScreen(
-                                foodId = id,
+                                foodId = foodId,
                                 navController = navController
                             )
                         }
+
                         composable("category/{categoryName}") { backStackEntry ->
 
                             val categoryName =
                                 backStackEntry.arguments
-                                    ?.getString("categoryName")
-                                    ?: ""
+                                    ?.getString("categoryName") ?: ""
 
                             CategoryFoodsScreen(
                                 categoryName = categoryName,
                                 navController = navController
                             )
                         }
-                        composable("restaurant/{restaurantId}") { backStackEntry ->
+
+                        composable("restaurant_foods/{restaurantId}") { backStackEntry ->
 
                             val restaurantId =
                                 backStackEntry.arguments
@@ -148,7 +170,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun PlaceholderScreen(name: String, paddingValues: PaddingValues) {
+fun PlaceholderScreen(
+    name: String,
+    paddingValues: PaddingValues
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()

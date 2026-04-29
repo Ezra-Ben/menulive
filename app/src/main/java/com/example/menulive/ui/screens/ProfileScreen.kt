@@ -28,24 +28,20 @@ import com.example.menulive.viewmodel.ProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(
-    paddingValues: PaddingValues = PaddingValues(0.dp),
-    viewModel: ProfileViewModel = viewModel()
-) {
+fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-    ) {
-        CenterAlignedTopAppBar(
-            title = { Text("Profile", fontWeight = FontWeight.Bold) }
-        )
-
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Profile", fontWeight = FontWeight.Bold) }
+            )
+        }
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(innerPadding)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -63,6 +59,9 @@ fun ProfileScreen(
                     item = menuItem,
                     trailingContent = if (menuItem.label == "Notifications") {
                         {
+                            // UDF IN ACTION:
+                            // 1. STATE flows down from uiState
+                            // 2. EVENT flows up to viewModel
                             Switch(
                                 checked = uiState.isNotificationsEnabled,
                                 onCheckedChange = { viewModel.toggleNotifications() }
@@ -150,6 +149,7 @@ fun UserInfoCard(user: UserProfile) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileMenuItem(
     item: ProfileMenuItemData,
@@ -178,6 +178,8 @@ fun ProfileMenuItem(
                 modifier = Modifier.weight(1f)
             )
             
+            // If we have custom trailing content (like a Switch), show it.
+            // Otherwise, show the default Chevron.
             if (trailingContent != null) {
                 trailingContent()
             } else {
