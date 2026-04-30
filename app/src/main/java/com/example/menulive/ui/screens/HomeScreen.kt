@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.menulive.ui.components.home.CategoryCard
+import com.example.menulive.ui.components.home.FilterChipsRow
 import com.example.menulive.ui.components.home.FoodCard
 import com.example.menulive.ui.components.home.HomeHeader
 import com.example.menulive.ui.components.home.HomeSearchBar
@@ -56,6 +57,15 @@ fun HomeScreen(
             }
         )
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        FilterChipsRow(
+            selectedFilter = uiState.selectedFilter,
+            onFilterSelected = { filter ->
+                viewModel.onFilterSelected(filter)
+            }
+        )
+
         Spacer(modifier = Modifier.height(20.dp))
 
         Text("Categories")
@@ -64,7 +74,9 @@ fun HomeScreen(
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState())
+            modifier = Modifier.horizontalScroll(
+                rememberScrollState()
+            )
         ) {
             uiState.categories.forEach { category ->
 
@@ -72,7 +84,9 @@ fun HomeScreen(
                     icon = category.icon,
                     title = category.name,
                     onClick = {
-                        navController.navigate("category/${category.name}")
+                        navController.navigate(
+                            "category/${category.name}"
+                        )
                     }
                 )
             }
@@ -86,13 +100,16 @@ fun HomeScreen(
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState())
+            modifier = Modifier.horizontalScroll(
+                rememberScrollState()
+            )
         ) {
             uiState.filteredFoods.forEach { food ->
 
-                val restaurant = uiState.restaurants.find {
-                    it.id == food.restaurantId
-                }
+                val restaurant =
+                    uiState.restaurants.find {
+                        it.id == food.restaurantId
+                    }
 
                 FoodCard(
                     title = food.name,
@@ -100,7 +117,9 @@ fun HomeScreen(
                     restaurant = restaurant?.name ?: "",
                     image = food.image,
                     onClick = {
-                        navController.navigate("food_details/${food.id}")
+                        navController.navigate(
+                            "food_details/${food.id}"
+                        )
                     }
                 )
             }

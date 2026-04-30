@@ -5,11 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.HomeData
 import com.example.menulive.model.Category
 import com.example.menulive.model.Food
+import com.example.menulive.model.FoodStatus
 import com.example.menulive.model.Restaurant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
@@ -18,46 +18,100 @@ data class HomeUiState(
     val filteredFoods: List<Food> = emptyList(),
     val restaurants: List<Restaurant> = emptyList(),
     val searchQuery: String = "",
-    val selectedNavigationItem: Int = 0
+    val selectedFilter: String = "All"
 )
 
 class HomeViewModel : ViewModel() {
 
-    private val _searchQuery = MutableStateFlow("")
-    private val _selectedNavigationItem = MutableStateFlow(0)
+    private val searchQuery = MutableStateFlow("")
+    private val selectedFilter = MutableStateFlow("All")
 
-    private val _foods = MutableStateFlow(HomeData.foods)
-    private val _restaurants = MutableStateFlow(HomeData.restaurants)
-    private val _categories = MutableStateFlow(HomeData.categories)
-
-    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+    private val foods = MutableStateFlow(HomeData.foods)
+    private val restaurants = MutableStateFlow(HomeData.restaurants)
+    private val categories = MutableStateFlow(HomeData.categories)
 
     val uiState: StateFlow<HomeUiState> = combine(
-        _categories,
-        _foods,
-        _restaurants,
-        _searchQuery,
-        _selectedNavigationItem
-    ) { categories, foods, restaurants, query, navItem ->
+        categories,
+        foods,
+        restaurants,
+        searchQuery,
+        selectedFilter
+    ) {
+            categoryList: List<Category>,
+            foodList: List<Food>,
+            restaurantList: List<Restaurant>,
+            query: String,
+            filter: String ->
 
-        val filtered = if (query.isBlank()) {
-            foods
-        } else {
-            foods.filter { food ->
-                val restaurant = restaurants.find { it.id == food.restaurantId }
+        val searchedFoods =
+            if (query.isBlank()) {
+                foodList
+            } else {
+                foodList.filter { food ->
 
-                food.name.contains(query, true) ||
-                        restaurant?.name?.contains(query, true) == true
+                    val restaurant =
+                        restaurantList.find {
+                            it.id == food.restaurantId
+                        }
+
+                    food.name.contains(query, ignoreCase = true) ||
+                            food.category.contains(query, ignoreCase = true) ||
+                            restaurant?.name?.contains(query, ignoreCase = true) == true
+                }
             }
-        }
+
+        val finalFoods =
+            when (filter) {
+
+                "Top Rated" ->
+                    searchedFoods.sortedByDescending {
+                        it.rating
+                    }
+
+                "Nearest" ->
+                    searchedFoods.sortedBy { food ->
+                        restaurantList.find {
+                            it.id == food.restaurantId
+                        }?.distance ?: Double.MAX_VALUE
+                    }
+
+                "Affordable" ->
+                    searchedFoods.sortedBy {
+                        it.price
+                    }
+
+                "Available" ->
+                    searchedFoods.filter {
+                        it.status == FoodStatus.AVAILABLE
+                    }
+
+                else -> searchedFoods
+            }
+
+        val finalRestaurants =
+            when (filter) {
+
+                "Top Rated" ->
+                    restaurantList.sortedByDescending {
+                        it.rating
+                    }
+
+                "Nearest" ->
+                    restaurantList.sortedBy {
+                        it.distance
+                    }
+
+                else -> restaurantList
+            }
 
         HomeUiState(
-            categories = categories,
-            filteredFoods = filtered,
-            restaurants = restaurants,
+            categories = categoryList,
+            filteredFoods = finalFoods,
+            restaurants = finalRestaurants,
             searchQuery = query,
-            selectedNavigationItem = navItem
+            selectedFilter = filter
         )
+
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -65,10 +119,10 @@ class HomeViewModel : ViewModel() {
     )
 
     fun onSearchQueryChange(query: String) {
-        _searchQuery.value = query
+        searchQuery.value = query
     }
 
-    fun onNavigationItemSelect(index: Int) {
-        _selectedNavigationItem.value = index
+    fun onFilterSelected(filter: String) {
+        selectedFilter.value = filter
     }
 }
