@@ -28,7 +28,9 @@ import com.example.menulive.ui.customer.ProfileScreen
 import com.example.menulive.ui.customer.SearchScreen
 import com.example.menulive.ui.components.auth.SignInScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
-
+import com.example.menulive.ui.customer.RestaurantDetailScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,12 +117,33 @@ class MainActivity : ComponentActivity() {
                         composable(Screen.Profile.route) {
                             ProfileScreen(modifier = Modifier)
                         }
+                        // Restaurant Detail
+                        composable(
+                            route = "restaurant_foods/{restaurantId}",
+                            arguments = listOf(navArgument("restaurantId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val restaurantId = backStackEntry.arguments?.getString("restaurantId") ?: "rest_001"
+                            RestaurantDetailScreen(
+                                navController = navController,
+                                restaurantId = restaurantId,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+                        composable(
+                            route = "food_details/{foodId}",
+                            arguments = listOf(navArgument("foodId") { type = NavType.IntType })
+                        ) { backStackEntry ->
+                            val foodId = backStackEntry.arguments?.getInt("foodId") ?: 1
+                            PlaceholderScreen("Food Item Detail (ID: $foodId)")
+                        }
+
+                        }
                     }
                 }
             }
         }
     }
-}
+
 
 @Composable
 fun PlaceholderScreen(name: String) {
