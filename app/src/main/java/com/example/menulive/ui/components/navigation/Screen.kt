@@ -30,12 +30,18 @@ sealed class Screen(
         label = "Orders",
         icon = Icons.Default.ShoppingBag
     )
+    object OrderDetails:Screen(
+        route="OrderDetails",
+        label="OrderDetails",
+        icon=Icons.Default.ShoppingBag
+    )
 
     object Profile : Screen(
         route = "profile",
         label = "Profile",
         icon = Icons.Default.Person
     )
+
 }
 
 val navItems = listOf(

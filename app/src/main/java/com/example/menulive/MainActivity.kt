@@ -22,11 +22,13 @@ import com.example.menulive.ui.components.auth.SignInScreen
 import com.example.menulive.ui.components.navigation.BottomNavigationBar
 import com.example.menulive.ui.components.navigation.Screen
 import com.example.menulive.ui.customer.HomeScreen
-import com.example.menulive.ui.customer.OrderHistoryScreen
 import com.example.menulive.ui.customer.ProfileScreen
 import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
 import com.example.menulive.ui.customer.SearchScreen
 import com.example.menulive.ui.customer.components.home.screens.MenuItemScreen
+import com.example.menulive.ui.customer.components.orders.screens.OrderDetailsScreen
+import com.example.menulive.ui.customer.OrderHistoryScreen
+import com.example.menulive.ui.customer.components.restaurant.screens.CartScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
 
 class MainActivity : ComponentActivity() {
@@ -113,7 +115,19 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Orders.route) {
-                            OrderHistoryScreen()
+                            OrderHistoryScreen(
+                                onOrderClick = { orderId ->
+                                    navController.navigate("orderDetails")
+                                }
+                            )
+                        }
+
+                        composable(Screen.OrderDetails.route) {
+                            OrderDetailsScreen(
+                                onBackClick = {
+                                    navController.popBackStack()
+                                }
+                            )
                         }
 
                         composable(Screen.Profile.route) {

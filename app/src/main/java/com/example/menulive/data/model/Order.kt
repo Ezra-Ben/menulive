@@ -2,18 +2,12 @@ package com.example.menulive.data.model
 
 import java.util.Date
 
-data class Order(
-    val orderId: String,
-    val customerUserId: String,
-    val restaurantId: String,
-    val items: List<CartItem>,
-    val totalAmount: Double,
-    val pickupTime: Date?,
-    val paymentMethod: String,
-    val paymentStatus: String,
-    val orderStatus: OrderStatus,
-    val createdAt: Date = Date()
-)
+
+enum class OrderType {
+    PICKUP,
+    DELIVERY
+}
+
 
 enum class OrderStatus {
     PENDING,
@@ -22,5 +16,34 @@ enum class OrderStatus {
     PREPARING,
     READY,
     DISPATCHED,
-    COMPLETED
+    COMPLETED,
+
+}
+
+
+data class Order(
+    val orderId:Int,
+    val restaurantId: Int,
+    val customerId:Int,
+    val orderStatus: OrderStatus,
+    val orderType: OrderType,
+    val  items:List<OrderItem>,
+    val placedAt: String,
+    val estimatedPickupTime: String? = null,
+    val estimatedDeliveryTime: String? = null,
+    val completedAt: String? = null,
+
+    val deliveryPerson: DeliveryPerson? = null
+
+){
+    val total: Double get() = items.sumOf { it.subtotal }
+}
+
+data class OrderItem(
+    val menuItemId: Int,
+    val name: String,
+    val unitPrice: Double,
+    val quantity: Int
+) {
+    val subtotal: Double get() = unitPrice * quantity
 }

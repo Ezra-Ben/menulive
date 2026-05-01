@@ -1,8 +1,8 @@
 package com.example.menulive.data.model
 
 data class MenuItem(
-    val menuItemId: String,
-    val restaurantId: String,
+    val menuItemId: Int,
+    val restaurantId: Int,
     val name: String,
     val description: String,
     val category: String,
