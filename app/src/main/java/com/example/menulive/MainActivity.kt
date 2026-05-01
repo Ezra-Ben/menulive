@@ -28,7 +28,7 @@ import com.example.menulive.ui.customer.ProfileScreen
 import com.example.menulive.ui.customer.SearchScreen
 import com.example.menulive.ui.components.auth.SignInScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
-import com.example.menulive.ui.customer.RestaurantDetailScreen
+import com.example.menulive.ui.customer.RestaurantScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 class MainActivity : ComponentActivity() {
@@ -103,7 +103,12 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Home.route) {
-                            HomeScreen(paddingValues = innerPadding)
+                            HomeScreen(
+                                paddingValues = innerPadding,
+                                onRestaurantClick = { restaurantId ->
+                                    navController.navigate("restaurant_foods/$restaurantId")
+                                }
+                            )
                         }
 
                         composable(Screen.Search.route) {
@@ -123,7 +128,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("restaurantId") { type = NavType.StringType })
                         ) { backStackEntry ->
                             val restaurantId = backStackEntry.arguments?.getString("restaurantId") ?: "rest_001"
-                            RestaurantDetailScreen(
+                            RestaurantScreen(
                                 navController = navController,
                                 restaurantId = restaurantId,
                                 onBack = { navController.popBackStack() }

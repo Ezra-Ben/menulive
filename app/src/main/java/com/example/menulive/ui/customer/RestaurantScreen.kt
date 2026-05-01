@@ -1,6 +1,7 @@
 package com.example.menulive.ui.customer
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,7 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Schedule
@@ -44,26 +45,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.example.menulive.data.model.MenuItem
 import com.example.menulive.data.model.AvailabilityStatus
-import com.example.menulive.data.model.Restaurant
-import com.example.menulive.data.model.restaurantMenuItems
-import com.example.menulive.data.model.foodCategories
-import com.example.menulive.data.model.mockRestaurants
+import com.example.menulive.data.repository.local.HomeData
 
 @Composable
-fun RestaurantDetailScreen(
+fun RestaurantScreen(
     navController: NavController,
     restaurantId: String,
     onBack: () -> Unit = {}
 ) {
-    // Find restaurant info from shared mock list
-    val restaurant = mockRestaurants.find { it.restaurantId == restaurantId }
+    // Find restaurant info from shared mock list in HomeData
+    val restaurant = HomeData.restaurants.find { it.restaurantId == restaurantId }
 
     if (restaurant == null) {
         Box(
@@ -78,8 +76,9 @@ fun RestaurantDetailScreen(
         return
     }
 
-    // Filter menu items for this restaurant
-    val restaurantMenu = restaurantMenuItems.filter { it.restaurantId == restaurantId }
+    // Filter menu items for this restaurant from HomeData
+    val restaurantMenu = HomeData.menuItems.filter { it.restaurantId == restaurantId }
+    val foodCategories = listOf("All") + restaurantMenu.map { it.category }.distinct()
 
     var selectedCategory by remember { mutableStateOf("All") }
 
@@ -102,12 +101,12 @@ fun RestaurantDetailScreen(
                         .fillMaxWidth()
                         .height(220.dp)
                 ) {
-                    AsyncImage(
-                        model = restaurant.imageUrl,
+                    val imageResId = restaurant.imageUrl.toIntOrNull() ?: 0
+                    Image(
+                        painter = painterResource(id = imageResId),
                         contentDescription = "Restaurant header",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
-
                     )
                     Box(
                         modifier = Modifier
@@ -132,7 +131,7 @@ fun RestaurantDetailScreen(
                             )
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
@@ -182,7 +181,7 @@ fun RestaurantDetailScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                String.format("%.1f km away", restaurant.distance),
+                                "${restaurant.distance} km away",
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -256,7 +255,7 @@ fun RestaurantDetailScreen(
                 MenuItemCard(
                     item = item,
                     onClick = {
-                        navController.navigate("food_details/${item.menuItemId.toInt()}")
+                        navController.navigate("food_details/${item.menuItemId}")
                     }
                 )
             }
@@ -315,10 +314,7 @@ fun MenuItemCard(
         )
     }
 
-    val formattedPrice = when {
-        item.price % 1 == 0.0 -> "%,d".format(item.price.toInt())
-        else -> "%,.2f".format(item.price)
-    }
+    val formattedPrice = "%,.0f".format(item.price)
 
     Card(
         modifier = Modifier
@@ -340,9 +336,10 @@ fun MenuItemCard(
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center
             ) {
-                if (item.imageUrl.isNotEmpty()) {
-                    AsyncImage(
-                        model = item.imageUrl,
+                val imageResId = item.imageUrl.toIntOrNull() ?: 0
+                if (imageResId != 0) {
+                    Image(
+                        painter = painterResource(id = imageResId),
                         contentDescription = item.name,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
@@ -372,10 +369,9 @@ fun MenuItemCard(
                         color = statusContainerColor
                     ) {
                         Text(
-                            statusText,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
+                            text = statusText,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                             color = statusContentColor
                         )
                     }

@@ -26,7 +26,11 @@ import com.example.menulive.ui.customer.components.home.RestaurantCard
 import com.example.menulive.viewmodel.customer.HomeViewModel
 
 @Composable
-fun HomeScreen(paddingValues: PaddingValues, viewModel: HomeViewModel = viewModel()) {
+fun HomeScreen(
+    onRestaurantClick: (String) -> Unit,
+    paddingValues: PaddingValues, 
+    viewModel: HomeViewModel = viewModel()
+) {
 
     val uiState by viewModel.uiState.collectAsState()
 
@@ -86,7 +90,11 @@ fun HomeScreen(paddingValues: PaddingValues, viewModel: HomeViewModel = viewMode
 
                 FoodCard(
                     menuItem = menuItem,
-                    restaurantName = restaurant?.name ?: "Unknown"
+                    restaurantName = restaurant?.name ?: "Unknown",
+                    onClick = {
+                        // Optionally navigate to food details or restaurant
+                        onRestaurantClick(menuItem.restaurantId)
+                    }
                 )
             }
         }
@@ -103,7 +111,10 @@ fun HomeScreen(paddingValues: PaddingValues, viewModel: HomeViewModel = viewMode
                 name = restaurant.name,
                 type = restaurant.categories.firstOrNull() ?: "",
                 distance = "${restaurant.distance} km",
-                image = restaurant.imageUrl.toIntOrNull() ?: 0
+                image = restaurant.imageUrl.toIntOrNull() ?: 0,
+                onClick = {
+                    onRestaurantClick(restaurant.restaurantId)
+                }
             )
 
             Spacer(modifier = Modifier.height(10.dp))
