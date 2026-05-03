@@ -127,10 +127,12 @@ class MainActivity : ComponentActivity() {
                         ) { backStackEntry ->
                             val restaurantId = backStackEntry.arguments?.getString("restaurantId") ?: ""
                             RestaurantScreen(
-                                navController = navController,
                                 restaurantId = restaurantId,
                                 modifier = Modifier,
-                                onBack = { navController.popBackStack() }
+                                onBack = { navController.popBackStack() },
+                                onMenuItemClick = { itemId ->
+                                    navController.navigate("menu_item/$itemId")
+                                }
                             )
                         }
 

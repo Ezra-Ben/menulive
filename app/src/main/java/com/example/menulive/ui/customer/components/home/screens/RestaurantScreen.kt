@@ -44,16 +44,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import com.example.menulive.data.repository.local.HomeData
 import com.example.menulive.ui.customer.components.home.MenuItemCard
 
 @Composable
 fun RestaurantScreen(
-    navController: NavController,
     restaurantId: String,
     modifier: Modifier = Modifier,
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    onMenuItemClick: (String) -> Unit,
 ) {
     // Find restaurant info from shared mock list in HomeData
     val restaurant = HomeData.restaurants.find { it.restaurantId == restaurantId }
@@ -246,16 +245,14 @@ fun RestaurantScreen(
             }
 
             // Food items
-            items(filteredItems) { item ->
+            items(filteredItems) { menuItem ->
                 MenuItemCard(
-                    menuItem = item,
+                    menuItem = menuItem,
                     restaurantName = restaurant.name,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    onClick = {
-                        navController.navigate("food_details/${item.menuItemId}")
-                    }
+                    onClick = { onMenuItemClick(menuItem.menuItemId) }
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
