@@ -1,9 +1,8 @@
-package com.example.menulive.ui.customer
+package com.example.menulive.ui.customer.components.home.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,19 +27,15 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -50,14 +45,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.menulive.data.model.MenuItem
-import com.example.menulive.data.model.AvailabilityStatus
 import com.example.menulive.data.repository.local.HomeData
+import com.example.menulive.ui.customer.components.home.MenuItemCard
 
 @Composable
 fun RestaurantScreen(
     navController: NavController,
     restaurantId: String,
+    modifier: Modifier = Modifier,
     onBack: () -> Unit = {}
 ) {
     // Find restaurant info from shared mock list in HomeData
@@ -90,7 +85,7 @@ fun RestaurantScreen(
 
     val context = LocalContext.current
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
 
@@ -253,11 +248,17 @@ fun RestaurantScreen(
             // Food items
             items(filteredItems) { item ->
                 MenuItemCard(
-                    item = item,
+                    menuItem = item,
+                    restaurantName = restaurant.name,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     onClick = {
                         navController.navigate("food_details/${item.menuItemId}")
                     }
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             // Bottom spacing
@@ -287,110 +288,6 @@ fun RestaurantScreen(
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp
             )
-        }
-    }
-}
-
-@Composable
-fun MenuItemCard(
-    item: MenuItem,
-    onClick: () -> Unit
-) {
-    val (statusText, statusContainerColor, statusContentColor) = when (item.availabilityStatus) {
-        AvailabilityStatus.AVAILABLE -> Triple(
-            "Available",
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer
-        )
-        AvailabilityStatus.NOT_AVAILABLE -> Triple(
-            "Out of stock",
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer
-        )
-        AvailabilityStatus.PREPARING -> Triple(
-            "Preparing",
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer
-        )
-    }
-
-    val formattedPrice = "%,.0f".format(item.price)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                contentAlignment = Alignment.Center
-            ) {
-                val imageResId = item.imageUrl.toIntOrNull() ?: 0
-                if (imageResId != 0) {
-                    Image(
-                        painter = painterResource(id = imageResId),
-                        contentDescription = item.name,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Text("🍽️", fontSize = 28.sp)
-                }
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        item.name,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = statusContainerColor
-                    ) {
-                        Text(
-                            text = statusText,
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            color = statusContentColor
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    item.description,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    maxLines = 2
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    "$formattedPrice UGX",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
-                )
-            }
         }
     }
 }

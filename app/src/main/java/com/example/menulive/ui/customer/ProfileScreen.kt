@@ -24,7 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.data.repository.local.ProfileMenuItemData
 import com.example.menulive.data.repository.local.UserProfile
 import com.example.menulive.ui.theme.MenuLiveTheme
-import com.example.menulive.viewmodel.customer.ProfileViewModel
+import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

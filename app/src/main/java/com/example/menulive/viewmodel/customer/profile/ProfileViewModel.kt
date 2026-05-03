@@ -1,4 +1,4 @@
-package com.example.menulive.viewmodel.customer
+package com.example.menulive.viewmodel.customer.profile
 
 import androidx.lifecycle.ViewModel
 import com.example.menulive.data.repository.local.ProfileDataSource

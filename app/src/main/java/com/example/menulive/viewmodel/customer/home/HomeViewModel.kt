@@ -1,4 +1,4 @@
-package com.example.menulive.viewmodel.customer
+package com.example.menulive.viewmodel.customer.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,12 +18,14 @@ data class HomeUiState(
     val filteredFoods: List<MenuItem> = emptyList(),
     val restaurants: List<Restaurant> = emptyList(),
     val searchQuery: String = "",
+    val selectedCategoryId: Int? = null,
     val selectedNavigationItem: Int = 0
 )
 
 class HomeViewModel : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
+    private val _selectedCategoryId = MutableStateFlow<Int?>(null)
     private val _selectedNavigationItem = MutableStateFlow(0)
 
     private val _foods = MutableStateFlow(HomeData.menuItems)
@@ -33,22 +35,27 @@ class HomeViewModel : ViewModel() {
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
     val uiState: StateFlow<HomeUiState> = combine(
-        _categories,
-        _foods,
-        _restaurants,
+        combine(_categories, _foods, _restaurants) { c, f, r -> Triple(c, f, r) },
         _searchQuery,
+        _selectedCategoryId,
         _selectedNavigationItem
-    ) { categories, foods, restaurants, query, navItem ->
+    ) { data, query, selectedCatId, navItem ->
+        val (categories, foods, restaurants) = data
 
-        val filtered = if (query.isBlank()) {
-            foods
-        } else {
-            foods.filter { food ->
-                val restaurant = restaurants.find { it.restaurantId == food.restaurantId }
-
-                food.name.contains(query, true) ||
-                        restaurant?.name?.contains(query, true) == true
+        val filtered = foods.filter { food ->
+            val restaurant = restaurants.find { it.restaurantId == food.restaurantId }
+            
+            val matchesQuery = if (query.isBlank()) true else {
+                food.name.contains(query, ignoreCase = true) ||
+                        restaurant?.name?.contains(query, ignoreCase = true) == true
             }
+            
+            val matchesCategory = if (selectedCatId == null) true else {
+                val category = categories.find { it.id == selectedCatId }
+                food.category.equals(category?.name, ignoreCase = true)
+            }
+
+            matchesQuery && matchesCategory
         }
 
         HomeUiState(
@@ -56,6 +63,7 @@ class HomeViewModel : ViewModel() {
             filteredFoods = filtered,
             restaurants = restaurants,
             searchQuery = query,
+            selectedCategoryId = selectedCatId,
             selectedNavigationItem = navItem
         )
     }.stateIn(
@@ -66,6 +74,10 @@ class HomeViewModel : ViewModel() {
 
     fun onSearchQueryChange(query: String) {
         _searchQuery.value = query
+    }
+
+    fun onCategorySelect(categoryId: Int) {
+        _selectedCategoryId.value = if (_selectedCategoryId.value == categoryId) null else categoryId
     }
 
     fun onNavigationItemSelect(index: Int) {
