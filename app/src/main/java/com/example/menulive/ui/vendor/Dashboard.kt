@@ -1,2 +1,177 @@
 package com.example.menulive.ui.vendor
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.menulive.R
+import com.example.menulive.ui.vendor.components.DashboardCard
+import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
+
+@Composable
+fun VendorDashboardScreen(
+    viewModel: VendorDashboardViewModel = VendorDashboardViewModel()
+) {
+    val state by viewModel.uiState.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 20.dp)
+    ) {
+
+        // 🔷 VIP HEADER (CENTERED)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.Start
+        ) {
+
+            Text(
+                text = "Dashboard",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Manage your restaurant with confidence",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                DashboardCard(
+                    title = "Orders Today",
+                    value = state.todayOrdersCount.toString(),
+                    subtitle = "Orders received"
+                )
+            }
+
+            Box(modifier = Modifier.weight(1f)) {
+                DashboardCard(
+                    title = "Stock Alerts",
+                    value = state.lowStockItems.size.toString(),
+                    subtitle = "Need attention"
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+
+        Text(
+            text = "Popular Items",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+
+            state.popularItems.forEach { item ->
+
+                val imageRes = when (item.name) {
+                    "Rolex" -> R.drawable.rolex
+                    "Pilau" -> R.drawable.rice
+                    "Chapati" -> R.drawable.chicken
+                    else -> R.drawable.placeholder// fallback
+                }
+
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+                    Image(
+                        painter = painterResource(id = imageRes),
+                        contentDescription = item.name,
+                        modifier = Modifier
+                            .size(140.dp)
+                            .clip(RoundedCornerShape(20.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = item.name,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+
+        Text(
+            text = "Low Stock Items",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        state.lowStockItems.forEach { item ->
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+
+                    Text(
+                        text = item.name,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+
+                    Text(
+                        text = if (item.quantityRemaining == 0)
+                            "Out of stock"
+                        else
+                            "Only ${item.quantityRemaining} left",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (item.quantityRemaining == 0)
+                            MaterialTheme.colorScheme.error
+                        else
+                            MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+}

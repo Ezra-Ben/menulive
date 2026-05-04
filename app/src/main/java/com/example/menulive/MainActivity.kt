@@ -6,34 +6,26 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.*
 import androidx.navigation.navArgument
-import com.example.menulive.ui.components.auth.AppScreen
-import com.example.menulive.ui.components.auth.CreateAccountScreen
-import com.example.menulive.ui.components.auth.EnableLocationScreen
-import com.example.menulive.ui.components.auth.SignInScreen
+import com.example.menulive.ui.components.auth.*
 import com.example.menulive.ui.components.navigation.BottomNavigationBar
 import com.example.menulive.ui.components.navigation.Screen
-import com.example.menulive.ui.customer.HomeScreen
-import com.example.menulive.ui.customer.OrderHistoryScreen
-import com.example.menulive.ui.customer.ProfileScreen
-import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
-import com.example.menulive.ui.customer.SearchScreen
-import com.example.menulive.ui.customer.components.home.screens.MenuItemScreen
+import com.example.menulive.ui.customer.*
+import com.example.menulive.ui.customer.components.home.screens.*
 import com.example.menulive.ui.theme.MenuLiveTheme
+import com.example.menulive.ui.vendor.VendorDashboardScreen
+import com.example.menulive.ui.vendor.navigation.VendorBottomBar
+import com.example.menulive.ui.vendor.navigation.VendorScreen
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
 
         setContent {
@@ -49,15 +41,26 @@ class MainActivity : ComponentActivity() {
                     AppScreen.EnableLocation.name
                 )
 
-                val showBottomBar = route !in authScreens
+                // Detect vendor routes
+                val isVendorRoute = route?.startsWith("vendor") == true
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+
                     bottomBar = {
-                        if (showBottomBar) {
-                            BottomNavigationBar(navController)
+                        when {
+                            route in authScreens -> {}
+
+                            isVendorRoute -> {
+                                VendorBottomBar(navController)
+                            }
+
+                            else -> {
+                                BottomNavigationBar(navController)
+                            }
                         }
                     }
+
                 ) { innerPadding ->
 
                     NavHost(
@@ -66,10 +69,17 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
 
+                        // AUTH SCREENS
                         composable(AppScreen.SignIn.name) {
                             SignInScreen(
                                 onSignIn = {
-                                    navController.navigate(AppScreen.EnableLocation.name)
+                                    val isVendor = true // 🔥 TEMP (change later)
+
+                                    if (isVendor) {
+                                        navController.navigate(VendorScreen.DASHBOARD)
+                                    } else {
+                                        navController.navigate(AppScreen.EnableLocation.name)
+                                    }
                                 },
                                 onSignUp = {
                                     navController.navigate(AppScreen.CreateAccount.name)
@@ -96,6 +106,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        // CUSTOMER FLOW
                         composable(Screen.Home.route) {
                             HomeScreen(
                                 paddingValues = innerPadding,
@@ -120,7 +131,7 @@ class MainActivity : ComponentActivity() {
                             ProfileScreen(modifier = Modifier)
                         }
 
-
+                        // CUSTOMER DETAILS
                         composable(
                             route = "restaurant/{restaurantId}",
                             arguments = listOf(navArgument("restaurantId") { type = NavType.StringType })
@@ -146,6 +157,23 @@ class MainActivity : ComponentActivity() {
                                 navController = navController,
                                 modifier = Modifier
                             )
+                        }
+
+                        // VENDOR FLOW
+                        composable(VendorScreen.DASHBOARD) {
+                            VendorDashboardScreen()
+                        }
+
+                        composable(VendorScreen.MENU) {
+                            Text("Vendor Menu Screen")
+                        }
+
+                        composable(VendorScreen.ORDERS) {
+                            Text("Vendor Orders Screen")
+                        }
+
+                        composable(VendorScreen.PROFILE) {
+                            Text("Vendor Profile Screen")
                         }
                     }
                 }
