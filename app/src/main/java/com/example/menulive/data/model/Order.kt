@@ -8,6 +8,7 @@ data class Order(
     val restaurantId: Int ,
     val items: List<CartItem>,
     val totalAmount: Double,
+    val orderType: OrderType,
     val pickupTime: Date?,
     val paymentMethod: String,
     val paymentStatus: String,
@@ -37,4 +38,9 @@ data class DeliveryPerson(
     val name: String,
     val phoneNumber: String
 )
+enum class OrderType {
+    PICKUP,
+    DELIVERY
+}
+
 
