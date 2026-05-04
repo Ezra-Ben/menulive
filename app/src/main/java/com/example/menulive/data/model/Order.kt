@@ -3,17 +3,20 @@ package com.example.menulive.data.model
 import java.util.Date
 
 data class Order(
-    val orderId: String,
-    val customerUserId: String,
-    val restaurantId: String,
+    val orderId: Int,
+    val customerUserId: Int,
+    val restaurantId: Int ,
     val items: List<CartItem>,
     val totalAmount: Double,
     val pickupTime: Date?,
     val paymentMethod: String,
     val paymentStatus: String,
     val orderStatus: OrderStatus,
-    val createdAt: Date = Date()
+    val placedAt: Date = Date(),
+    val statusHistory: List<StatusUpdate> = listOf(StatusUpdate(OrderStatus.PENDING, placedAt))
 )
+
+
 
 enum class OrderStatus {
     PENDING,
@@ -24,3 +27,14 @@ enum class OrderStatus {
     DISPATCHED,
     COMPLETED
 }
+
+data class StatusUpdate(
+    val status: OrderStatus,
+    val time: Date
+)
+
+data class DeliveryPerson(
+    val name: String,
+    val phoneNumber: String
+)
+
