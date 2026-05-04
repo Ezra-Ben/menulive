@@ -2,21 +2,11 @@ package com.example.menulive.data.model
 
 import java.util.Date
 
-data class Order(
-    val orderId: Int,
-    val customerUserId: Int,
-    val restaurantId: Int ,
-    val items: List<CartItem>,
-    val totalAmount: Double,
-    val orderType: OrderType,
-    val pickupTime: Date?,
-    val paymentMethod: String,
-    val paymentStatus: String,
-    val orderStatus: OrderStatus,
-    val placedAt: Date = Date(),
-    val statusHistory: List<StatusUpdate> = listOf(StatusUpdate(OrderStatus.PENDING, placedAt))
-)
 
+enum class OrderType {
+    PICKUP,
+    DELIVERY
+}
 
 
 enum class OrderStatus {
@@ -26,21 +16,45 @@ enum class OrderStatus {
     PREPARING,
     READY,
     DISPATCHED,
-    COMPLETED
+    COMPLETED,
+
 }
 
-data class StatusUpdate(
-    val status: OrderStatus,
-    val time: Date
-)
+
+data class Order(
+    val orderId:Int,
+    val restaurantId: Int,
+    val customerId:Int,
+    val orderStatus: OrderStatus,
+    val orderType: OrderType,
+    val  items:List<OrderItem>,
+    val placedAt: Date,
+    val estimatedPickupTime: String? = null,
+    val estimatedDeliveryTime: String? = null,
+    val deliveryPerson: DeliveryPerson? = null,
+    val completedAt: String? = null,
+    val statusHistory: List<StatusUpdate> = listOf(StatusUpdate(OrderStatus.PENDING, placedAt))
+
+){ val total: Double get() = items.sumOf { it.subtotal }
+}
+
+data class OrderItem(
+    val menuItemId: Int,
+    val name: String,
+    val unitPrice: Double,
+    val quantity: Int
+) {
+    val subtotal: Double get() = unitPrice * quantity
+}
 
 data class DeliveryPerson(
     val name: String,
     val phoneNumber: String
 )
-enum class OrderType {
-    PICKUP,
-    DELIVERY
-}
+
+data class StatusUpdate(
+    val status: OrderStatus,
+    val time: Date
+)
 
 

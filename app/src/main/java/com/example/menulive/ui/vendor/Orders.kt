@@ -1,6 +1,5 @@
 package com.example.menulive.ui.vendor
 
-package com.example.menulive.ui.screens.vendor
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,21 +12,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.menulive.model.Order
-import com.example.menulive.model.OrderStatus
+import com.example.menulive.data.model.Order
 import com.example.menulive.ui.utils.statusColor
 import com.example.menulive.ui.utils.statusText
-import com.example.menulive.viewmodel.VendorViewModel
+import com.example.menulive.viewmodel.vendor.order.OrderViewModel
 
 // ─── VendorOrdersScreen: tab host ─────────────────────────────────────────
 
 @Composable
 fun VendorOrdersScreen(
-    viewModel: VendorViewModel = viewModel(),
-    onOrderClick: (String) -> Unit
+    viewModel: OrderViewModel = viewModel(),
+    onOrderClick: (Int) -> Unit
 ) {
     val tabs = listOf("Incoming", "Active", "Completed")
-    var selectedTab by remember { mutableIntStateOf(0) }
+
 
     Column(modifier = Modifier.fillMaxSize()) {
 
@@ -37,17 +35,17 @@ fun VendorOrdersScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         )
 
-        TabRow(selectedTabIndex = selectedTab) {
+        TabRow(selectedTabIndex = viewModel.selectedTab) {
             tabs.forEachIndexed { index, title ->
                 Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
+                    selected = viewModel.selectedTab == index,
+                    onClick = { viewModel.onTabSelected(index) },
                     text = { Text(title) }
                 )
             }
         }
 
-        when (selectedTab) {
+        when (viewModel.selectedTab) {
             0 -> VendorOrderList(
                 orders = viewModel.incomingOrders,
                 emptyMessage = "No incoming orders",
@@ -76,13 +74,13 @@ fun VendorOrdersScreen(
     }
 }
 
-// ─── Reusable order list ───────────────────────────────────────────────────
+
 
 @Composable
 fun VendorOrderList(
     orders: List<Order>,
     emptyMessage: String,
-    onOrderClick: (String) -> Unit
+    onOrderClick: (Int) -> Unit
 ) {
     if (orders.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -99,13 +97,12 @@ fun VendorOrderList(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(orders) { order ->
-                VendorOrderCard(order = order, onClick = { onOrderClick(order.orderID) })
+                VendorOrderCard(order = order, onClick = { onOrderClick(order.orderId) })
             }
         }
     }
 }
 
-// ─── Vendor order card ────────────────────────────────────────────────────
 
 @Composable
 fun VendorOrderCard(order: Order, onClick: () -> Unit) {
@@ -125,7 +122,7 @@ fun VendorOrderCard(order: Order, onClick: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Order #${order.orderID}", style = MaterialTheme.typography.titleMedium)
+                Text("Order #${order.orderId}", style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = statusText(order.orderStatus),
                     color = statusColor(order.orderStatus, MaterialTheme.colorScheme)

@@ -4,8 +4,15 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import com.example.menulive.data.repository.local.*
 import com.example.menulive.data.model.*
+import java.util.Calendar
 
-class VendorViewModel : ViewModel() {
+class OrderViewModel : ViewModel() {
+    var selectedTab by mutableStateOf(0)
+        private set
+
+    fun onTabSelected(index: Int) {
+        selectedTab = index
+    }
 
     val vendorRestaurantId = 1
 
@@ -51,7 +58,7 @@ class VendorViewModel : ViewModel() {
         }
     }
 
-    fun rejectOrder(orderId: String) {
+    fun rejectOrder(orderId: Int) {
         updateOrder(orderId) { order ->
             order.copy(
                 orderStatus = OrderStatus.REJECTED,
@@ -60,9 +67,8 @@ class VendorViewModel : ViewModel() {
         }
     }
 
-    // ── Active order: move to next status ─────────────────────
 
-    fun moveToNextStatus(orderId: String) {
+    fun moveToNextStatus(orderId: Int) {
         updateOrder(orderId) { order ->
             val nextStatus = nextStatus(order.orderStatus) ?: return@updateOrder order
             order.copy(
@@ -72,9 +78,8 @@ class VendorViewModel : ViewModel() {
         }
     }
 
-    // ── Dispatch with delivery person details ─────────────────
 
-    fun dispatchOrder(orderId: String, deliveryPersonName: String, deliveryPersonPhone: String) {
+    fun dispatchOrder(orderId: Int, deliveryPersonName: String, deliveryPersonPhone: String) {
         updateOrder(orderId) { order ->
             order.copy(
                 orderStatus = OrderStatus.DISPATCHED,
@@ -87,27 +92,22 @@ class VendorViewModel : ViewModel() {
         }
     }
 
-    // ── Helpers ───────────────────────────────────────────────
 
-    // Returns the next logical status for vendor actions
-    // PENDING and REJECTED are not handled here (use acceptOrder/rejectOrder)
-    // DISPATCHED and COMPLETED are terminal on vendor side
     fun nextStatus(current: OrderStatus): OrderStatus? = when (current) {
         OrderStatus.CONFIRMED  -> OrderStatus.PREPARING
         OrderStatus.PREPARING  -> OrderStatus.READY
-        // READY -> DISPATCHED is handled separately via dispatchOrder (needs delivery form)
         else -> null
     }
 
-    // Label for the move-up button based on current status
+
     fun nextStatusLabel(current: OrderStatus): String? = when (current) {
         OrderStatus.CONFIRMED -> "Start Preparing"
         OrderStatus.PREPARING -> "Mark as Ready"
-        // READY shows dispatch form instead of this button
+
         else -> null
     }
 
-    // Whether to show the dispatch form
+
     fun showDispatchForm(status: OrderStatus) = status == OrderStatus.READY
 
     private fun updateOrder(orderId: Int, transform: (Order) -> Order) {
