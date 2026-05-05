@@ -1,5 +1,6 @@
 package com.example.menulive.data.repository.local
 
+import androidx.compose.runtime.mutableStateListOf
 import com.example.menulive.R
 import com.example.menulive.data.model.AvailabilityStatus
 import com.example.menulive.data.model.Category
@@ -8,10 +9,10 @@ import com.example.menulive.data.model.Restaurant
 
 object HomeData {
 
-    val restaurants = listOf(
+    val restaurants = mutableStateListOf(
         Restaurant(
-            restaurantId = "res_1",
-            ownerUserId = "vendor_1",
+            restaurantId = 1,
+            ownerUserId = 1,
             name = "Chicken Palace",
             imageUrl = R.drawable.restaurant2.toString(),
             description = "The best grilled chicken in town.",
@@ -22,11 +23,11 @@ object HomeData {
             longitude = 32.5825,
             openingHours = "08:00 - 22:00",
             contactNumber = "+256 700 000 001",
-            categories = listOf("Fast Food", "Chicken")
+            categories = listOf(Category.FASTFOOD)
         ),
         Restaurant(
-            restaurantId = "res_2",
-            ownerUserId = "vendor_2",
+            restaurantId = 2,
+            ownerUserId = 2,
             name = "African Delights",
             imageUrl = R.drawable.restaurant1.toString(),
             description = "Authentic local dishes prepared with love.",
@@ -37,7 +38,7 @@ object HomeData {
             longitude = 32.5710,
             openingHours = "07:00 - 21:00",
             contactNumber = "+256 700 000 002",
-            categories = listOf("Local Food", "Traditional")
+            categories = listOf(Category.TRADITIONALFOOD)
         )
     )
 
@@ -80,10 +81,5 @@ object HomeData {
         )
     )
 
-    val categories = listOf(
-        Category(1, "Main Food", "🍲"),
-        Category(2, "Fast Food", "🍔"),
-        Category(3, "Drinks", "🥤"),
-        Category(4, "Snacks", "🍟")
-    )
+
 }

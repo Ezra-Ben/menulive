@@ -44,12 +44,12 @@ class HomeViewModel : ViewModel() {
 
         val filtered = foods.filter { food ->
             val restaurant = restaurants.find { it.restaurantId == food.restaurantId }
-            
+
             val matchesQuery = if (query.isBlank()) true else {
                 food.name.contains(query, ignoreCase = true) ||
                         restaurant?.name?.contains(query, ignoreCase = true) == true
             }
-            
+
             val matchesCategory = if (selectedCatId == null) true else {
                 val category = categories.find { it.id == selectedCatId }
                 food.category.equals(category?.name, ignoreCase = true)

@@ -4,28 +4,33 @@ package com.example.menulive.ui.vendor
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.data.model.Order
-import com.example.menulive.ui.utils.statusColor
-import com.example.menulive.ui.utils.statusText
+import com.example.menulive.data.repository.local.OrderData
+import com.example.menulive.ui.components.orders.SharedOrderCard
+import com.example.menulive.ui.theme.MenuLiveTheme
 import com.example.menulive.viewmodel.vendor.order.OrderViewModel
 
-// ─── VendorOrdersScreen: tab host ─────────────────────────────────────────
+
 
 @Composable
-fun VendorOrdersScreen(
+fun OrdersScreen(
     viewModel: OrderViewModel = viewModel(),
     onOrderClick: (Int) -> Unit
 ) {
     val tabs = listOf("Incoming", "Active", "Completed")
 
+
+    val handleOrderClick: (Int) -> Unit = {
+        viewModel.selectOrder(it)
+        onOrderClick(it)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
 
@@ -45,39 +50,22 @@ fun VendorOrdersScreen(
             }
         }
 
-        when (viewModel.selectedTab) {
-            0 -> VendorOrderList(
-                orders = viewModel.incomingOrders,
-                emptyMessage = "No incoming orders",
-                onOrderClick = {
-                    viewModel.selectOrder(it)
-                    onOrderClick(it)
-                }
-            )
-            1 -> VendorOrderList(
-                orders = viewModel.activeOrders,
-                emptyMessage = "No active orders",
-                onOrderClick = {
-                    viewModel.selectOrder(it)
-                    onOrderClick(it)
-                }
-            )
-            2 -> VendorOrderList(
-                orders = viewModel.completedOrders,
-                emptyMessage = "No completed orders",
-                onOrderClick = {
-                    viewModel.selectOrder(it)
-                    onOrderClick(it)
-                }
-            )
+        val orders = when (viewModel.selectedTab) {
+            0 -> viewModel.incomingOrders to "No incoming orders"
+            1 -> viewModel.activeOrders to "No active orders"
+            else -> viewModel.completedOrders to "No completed orders"
         }
+
+        OrderList(
+            orders = orders.first,
+            emptyMessage = orders.second,
+            onOrderClick = handleOrderClick
+        )
     }
 }
 
-
-
 @Composable
-fun VendorOrderList(
+fun OrderList(
     orders: List<Order>,
     emptyMessage: String,
     onOrderClick: (Int) -> Unit
@@ -97,49 +85,35 @@ fun VendorOrderList(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(orders) { order ->
-                VendorOrderCard(order = order, onClick = { onOrderClick(order.orderId) })
+                SharedOrderCard(
+                    order = order,
+                    title = "Order #${order.orderId}",
+                    onClick = { onOrderClick(order.orderId) }
+                )
             }
         }
     }
 }
-
-
+@Preview(showBackground = true)
 @Composable
-fun VendorOrderCard(order: Order, onClick: () -> Unit) {
-    val itemTeaser = order.items
-        .take(2)
-        .joinToString(", ") { it.name }
-        .let { if (order.items.size > 2) "$it..." else it }
+fun OrderListEmptyPreview() {
+    MenuLiveTheme {
+        OrderList(
+            orders = emptyList(),
+            emptyMessage = "No incoming orders",
+            onOrderClick = {}
+        )
+    }
+}
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Order #${order.orderId}", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = statusText(order.orderStatus),
-                    color = statusColor(order.orderStatus, MaterialTheme.colorScheme)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(itemTeaser, style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(order.placedAt, style = MaterialTheme.typography.bodySmall)
-                Text("UGX ${order.total}", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+@Preview(showBackground = true)
+@Composable
+fun OrderListPreview() {
+    MenuLiveTheme {
+        OrderList(
+            orders = OrderData.orders.take(2),
+            emptyMessage = "",
+            onOrderClick = {}
+        )
     }
 }

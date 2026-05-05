@@ -2,9 +2,19 @@ package com.example.menulive.data.repository.local
 
 import androidx.compose.runtime.mutableStateListOf
 import com.example.menulive.data.model.*
+import java.util.Calendar
+import java.util.Date
 
 
 object OrderData {
+
+    private fun date(year: Int, month: Int, day: Int, hour: Int, minute: Int): Date {
+        return Calendar.getInstance().apply {
+            set(year, month - 1, day, hour, minute, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.time
+    }
+
     val orders = mutableStateListOf(
 
         Order(
@@ -17,8 +27,8 @@ object OrderData {
                 OrderItem(1, "Chips", 8000.00, 1),
                 OrderItem(2, "Chicken", 12000.00, 1)
             ),
-            placedAt = "Today, 2:30 PM",
-            estimatedPickupTime = "Today, 2:50 PM"
+            placedAt = date(2026, 5, 5, 14, 30),
+            estimatedPickupTime = date(2026, 5, 5, 14, 50)
         ),
 
         Order(
@@ -30,8 +40,8 @@ object OrderData {
             items = listOf(
                 OrderItem(3, "Pizza", 18000.00, 1)
             ),
-            placedAt = "Today, 1:45 PM",
-            estimatedDeliveryTime = "Today, 2:45 PM"
+            placedAt = date(2026, 5, 5, 13, 45),
+            estimatedDeliveryTime = date(2026, 5, 5, 14, 45)
         ),
 
         Order(
@@ -43,10 +53,9 @@ object OrderData {
             items = listOf(
                 OrderItem(4, "Burger", 7000.00, 2)
             ),
-            placedAt = "Today, 12:30 PM",
-            estimatedDeliveryTime = "Today, 1:30 PM",
+            placedAt = date(2026, 5, 5, 12, 30),
+            estimatedDeliveryTime = date(2026, 5, 5, 13, 30),
             deliveryPerson = DeliveryPerson(
-                id = 9,
                 name = "James Kato",
                 phoneNumber = "0771234567"
             )
@@ -61,9 +70,9 @@ object OrderData {
             items = listOf(
                 OrderItem(5, "Chapati", 2000.00, 4)
             ),
-            placedAt = "Mar 7, 2026",
-            estimatedPickupTime = "Mar 7, 2026",
-            completedAt = "Mar 7, 2026"
+            placedAt = date(2026, 3, 7, 10, 0),
+            estimatedPickupTime = date(2026, 3, 7, 10, 30),
+            completedAt = date(2026, 3, 7, 10, 45)
         ),
 
         Order(
@@ -75,7 +84,7 @@ object OrderData {
             items = listOf(
                 OrderItem(6, "Rolex", 9000.00, 1)
             ),
-            placedAt = "Today, 11:00 AM"
+            placedAt = date(2026, 5, 5, 11, 0)
         )
     )
 }

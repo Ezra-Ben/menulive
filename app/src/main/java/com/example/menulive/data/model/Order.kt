@@ -27,12 +27,12 @@ data class Order(
     val customerId:Int,
     val orderStatus: OrderStatus,
     val orderType: OrderType,
-    val  items:List<OrderItem>,
+    val items:List<OrderItem>,
     val placedAt: Date,
-    val estimatedPickupTime: String? = null,
-    val estimatedDeliveryTime: String? = null,
+    val estimatedPickupTime: Date? = null,
+    val estimatedDeliveryTime: Date? = null,
     val deliveryPerson: DeliveryPerson? = null,
-    val completedAt: String? = null,
+    val completedAt: Date? = null,
     val statusHistory: List<StatusUpdate> = listOf(StatusUpdate(OrderStatus.PENDING, placedAt))
 
 ){ val total: Double get() = items.sumOf { it.subtotal }

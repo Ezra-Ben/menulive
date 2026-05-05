@@ -1,8 +1,8 @@
 package com.example.menulive.data.model
 
 data class Restaurant(
-    val restaurantId: String,
-    val ownerUserId: String,
+    val restaurantId: Int,
+    val ownerUserId: Int,
     val name: String,
     val imageUrl: String,
     val description: String,
@@ -13,5 +13,5 @@ data class Restaurant(
     val longitude: Double,
     val openingHours: String,
     val contactNumber: String,
-    val categories: List<String>
+    val categories: List<Category>
 )

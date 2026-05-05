@@ -8,18 +8,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.menulive.data.model.Order
-import com.example.menulive.ui.utils.statusColor
-import com.example.menulive.ui.utils.statusText
-import com.example.menulive.viewmodel.VendorViewModel
-
-// ─── VendorOrderDetailScreen ──────────────────────────────────────────────
+import com.example.menulive.data.model.*
+import com.example.menulive.data.repository.local.OrderData
+import com.example.menulive.ui.components.orders.OrderItemRow
+import com.example.menulive.ui.components.orders.StatusHistoryRow
+import com.example.menulive.ui.components.orders.statusColor
+import com.example.menulive.ui.components.orders.statusText
+import com.example.menulive.ui.theme.MenuLiveTheme
+import com.example.menulive.viewmodel.vendor.order.OrderViewModel
 
 @Composable
 fun OrderDetailScreen(
-    viewModel: VendorViewModel = viewModel(),
+    viewModel: OrderViewModel = viewModel(),
     onBackClick: () -> Unit
 ) {
     val order = viewModel.selectedOrder
@@ -34,50 +37,53 @@ fun OrderDetailScreen(
         return
     }
 
-    VendorOrderDetailContent(
+
+
+
+    OrderDetailContent(
         order = order,
         nextStatusLabel = viewModel.nextStatusLabel(order.orderStatus),
         showDispatchForm = viewModel.showDispatchForm(order.orderStatus),
+        deliveryName = viewModel.deliveryName,
+        deliveryPhone = viewModel.deliveryPhone,
+        onNameChange = viewModel::onDeliveryNameChange,
+        onPhoneChange = viewModel::onDeliveryPhoneChange,
         onBackClick = onBackClick,
-        onAccept = { viewModel.acceptOrder(order.orderID) },
+        onAccept = { viewModel.acceptOrder(order.orderId) },
         onReject = {
-            viewModel.rejectOrder(order.orderID)
-            onBackClick() // go back after rejecting
+            viewModel.rejectOrder(order.orderId)
+            onBackClick()
         },
-        onMoveToNextStatus = { viewModel.moveToNextStatus(order.orderID) },
+        onMoveToNextStatus = { viewModel.moveToNextStatus(order.orderId) },
         onDispatch = { name, phone ->
-            viewModel.dispatchOrder(order.orderID, name, phone)
+            viewModel.dispatchOrder(order.orderId, name, phone)
         }
     )
 }
 
-// ─── VendorOrderDetailContent: pure UI ───────────────────────────────────
-
 @Composable
-fun VendorOrderDetailContent(
+fun OrderDetailContent(
     order: Order,
     nextStatusLabel: String?,
     showDispatchForm: Boolean,
+    deliveryName: String,
+    deliveryPhone: String,
     onBackClick: () -> Unit,
     onAccept: () -> Unit,
     onReject: () -> Unit,
     onMoveToNextStatus: () -> Unit,
+    onNameChange: (String) -> Unit,
+    onPhoneChange: (String) -> Unit,
     onDispatch: (String, String) -> Unit
 ) {
-    // Local state for dispatch form fields
-    var deliveryName by remember { mutableStateOf("") }
-    var deliveryPhone by remember { mutableStateOf("") }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // ── Back + title ─────────────────────────────────────
         TextButton(onClick = onBackClick) { Text("← Back") }
 
-        Text("Order #${order.orderID}", style = MaterialTheme.typography.headlineSmall)
-
+        Text("Order #${order.orderId}", style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
@@ -88,7 +94,6 @@ fun VendorOrderDetailContent(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // ── Order meta ───────────────────────────────────────
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Type: ${order.orderType.name}")
@@ -102,8 +107,6 @@ fun VendorOrderDetailContent(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-
-        // ── Items list ───────────────────────────────────────
         Text("Items", style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -111,21 +114,14 @@ fun VendorOrderDetailContent(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(order.items) { food ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(food.name)
-                        Text("UGX ${food.price}")
-                    }
-                }
+            items(order.items) { item ->
+                OrderItemRow(
+                    name = item.name,
+                    quantity = item.quantity,
+                    price = item.subtotal
+                )
             }
 
-            // ── Total ────────────────────────────────────────
             item {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 Row(
@@ -137,7 +133,6 @@ fun VendorOrderDetailContent(
                 }
             }
 
-            // ── Status history ───────────────────────────────
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Status History", style = MaterialTheme.typography.titleMedium)
@@ -145,29 +140,28 @@ fun VendorOrderDetailContent(
             }
 
             items(order.statusHistory) { update ->
-                StatusHistoryRow(update = update, isCurrent = update.status == order.orderStatus)
+                StatusHistoryRow(
+                    update = update,
+                    isCurrent = update.status == order.orderStatus
+                )
             }
 
-            // ── Dispatch form (shown when status is READY) ───
             if (showDispatchForm) {
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
                     DispatchForm(
                         deliveryName = deliveryName,
                         deliveryPhone = deliveryPhone,
-                        onNameChange = { deliveryName = it },
-                        onPhoneChange = { deliveryPhone = it },
-                        onConfirm = { onDispatch(deliveryName, deliveryPhone) },
-                        canConfirm = deliveryName.isNotBlank() && deliveryPhone.isNotBlank()
+                        onNameChange = onNameChange,
+                        onPhoneChange = onPhoneChange,
+                        onConfirm = { onDispatch(deliveryName, deliveryPhone) }
                     )
                 }
             }
 
-            // ── Action buttons ───────────────────────────────
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 when {
-                    // Incoming: accept or reject
                     order.orderStatus == OrderStatus.PENDING -> {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -180,124 +174,66 @@ fun VendorOrderDetailContent(
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = MaterialTheme.colorScheme.error
                                 )
-                            ) {
-                                Text("Reject")
-                            }
+                            ) { Text("Reject") }
+
                             Button(
                                 onClick = onAccept,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text("Accept")
-                            }
+                            ) { Text("Accept") }
                         }
                     }
-
-                    // Active: move up button (CONFIRMED or PREPARING)
                     nextStatusLabel != null -> {
                         Button(
                             onClick = onMoveToNextStatus,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(nextStatusLabel)
-                        }
+                        ) { Text(nextStatusLabel) }
                     }
-
-                    // DISPATCHED or COMPLETED: no action buttons
                 }
             }
         }
     }
 }
 
-// ─── Status history row ───────────────────────────────────────────────────
-
+@Preview(showBackground = true)
 @Composable
-fun StatusHistoryRow(update: StatusUpdate, isCurrent: Boolean) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Dot indicator
-        Surface(
-            modifier = Modifier.size(10.dp),
-            shape = RoundedCornerShape(50),
-            color = if (isCurrent)
-                MaterialTheme.colorScheme.primary
-            else
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-        ) {}
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Text(
-            text = statusText(update.status),
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isCurrent)
-                MaterialTheme.colorScheme.primary
-            else
-                MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-
-        Text(
-            text = update.time,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+fun OrderDetailPendingPreview() {
+    MenuLiveTheme {
+        OrderDetailContent(
+            order = OrderData.orders.first { it.orderStatus == OrderStatus.PENDING },
+            nextStatusLabel = null,
+            showDispatchForm = false,
+            deliveryName = "",
+            deliveryPhone = "",
+            onBackClick = {},
+            onAccept = {},
+            onReject = {},
+            onMoveToNextStatus = {},
+            onNameChange = {},
+            onPhoneChange = {},
+            onDispatch = { _, _ -> }
         )
     }
 }
 
-// ─── Dispatch form ────────────────────────────────────────────────────────
-
+@Preview(showBackground = true)
 @Composable
-fun DispatchForm(
-    deliveryName: String,
-    deliveryPhone: String,
-    onNameChange: (String) -> Unit,
-    onPhoneChange: (String) -> Unit,
-    onConfirm: () -> Unit,
-    canConfirm: Boolean
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("Delivery Person Details", style = MaterialTheme.typography.titleMedium)
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = deliveryName,
-                onValueChange = onNameChange,
-                label = { Text("Name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = RoundedCornerShape(8.dp)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            OutlinedTextField(
-                value = deliveryPhone,
-                onValueChange = onPhoneChange,
-                label = { Text("Phone Number") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = RoundedCornerShape(8.dp)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = onConfirm,
-                enabled = canConfirm,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text("Confirm Dispatch")
-            }
-        }
+fun OrderDetailDispatchPreview() {
+    MenuLiveTheme {
+        OrderDetailContent(
+            order = OrderData.orders.first { it.orderStatus == OrderStatus.READY },
+            nextStatusLabel = null,
+            showDispatchForm = true,
+            deliveryName = "John Doe",
+            deliveryPhone = "+256 700 000 000",
+            onBackClick = {},
+            onAccept = {},
+            onReject = {},
+            onMoveToNextStatus = {},
+            onNameChange = {},
+            onPhoneChange = {},
+            onDispatch = { _, _ -> }
+        )
     }
 }

@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.menulive.data.repository.local.HomeData
-import com.example.menulive.data.repository.local.orders
+import com.example.menulive.data.repository.local.OrderData.orders
 import com.example.menulive.ui.theme.MenuLiveTheme
 
 @Composable
@@ -85,7 +85,7 @@ fun OrderHistoryScreen() {
                         )
                         
                         Text(
-                            text = "Placed on: ${order.createdAt}",
+                            text = "Placed on: ${order.placedAt}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -103,7 +103,7 @@ fun OrderHistoryScreen() {
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = "${order.totalAmount} UGX",
+                                text = "${order.total} UGX",
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )

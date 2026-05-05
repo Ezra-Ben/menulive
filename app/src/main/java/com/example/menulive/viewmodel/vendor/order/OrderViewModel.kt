@@ -5,8 +5,18 @@ import androidx.lifecycle.ViewModel
 import com.example.menulive.data.repository.local.*
 import com.example.menulive.data.model.*
 import java.util.Calendar
+import java.util.Date
 
 class OrderViewModel : ViewModel() {
+
+    var deliveryName by  mutableStateOf("")
+    private set
+    var deliveryPhone by  mutableStateOf("")
+    private set
+
+    fun onDeliveryNameChange(value: String) { deliveryName = value }
+    fun onDeliveryPhoneChange(value: String) { deliveryPhone = value }
+
     var selectedTab by mutableStateOf(0)
         private set
 
@@ -117,10 +127,7 @@ class OrderViewModel : ViewModel() {
         }
     }
 
-    private fun currentTime(): String {
-        val now = java.util.Calendar.getInstance()
-        val hour = now.get(java.util.Calendar.HOUR_OF_DAY)
-        val minute = now.get(java.util.Calendar.MINUTE)
-        return "%02d:%02d".format(hour, minute)
-    }
-}
+    private fun currentTime(): Date {
+        return  Calendar.getInstance().time
+
+}}

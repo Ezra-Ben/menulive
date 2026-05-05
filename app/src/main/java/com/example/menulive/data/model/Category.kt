@@ -1,7 +1,9 @@
 package com.example.menulive.data.model
 
-data class Category(
-    val id: Int,
-    val name: String,
-    val icon: String
-)
+
+enum class Category( val displayName: String) {
+    TRADITIONALFOOD("Traditional food"),
+    FASTFOOD("Fast food"),
+    DRINKS("Drinks"),
+    SNACKS("Snacks")
+}
