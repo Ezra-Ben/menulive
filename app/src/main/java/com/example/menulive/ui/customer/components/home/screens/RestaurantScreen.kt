@@ -44,8 +44,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.menulive.data.repository.local.HomeData
 import com.example.menulive.ui.customer.components.home.MenuItemCard
+import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun RestaurantScreen(
@@ -54,8 +56,12 @@ fun RestaurantScreen(
     onBack: () -> Unit = {},
     onMenuItemClick: (String) -> Unit,
 ) {
-    // Find restaurant info from shared mock list in HomeData
-    val restaurant = HomeData.restaurants.find { it.restaurantId == restaurantId }
+    val context = LocalContext.current
+    val appFactory = rememberAppViewModelFactory(restaurantId = restaurantId)
+    val viewModel: RestaurantViewModel = viewModel(factory = appFactory)
+    val uiState by viewModel.uiState.collectAsState()
+
+    val restaurant = uiState.restaurant
 
     if (restaurant == null) {
         Box(
@@ -70,19 +76,8 @@ fun RestaurantScreen(
         return
     }
 
-    // Filter menu items for this restaurant from HomeData
-    val restaurantMenu = HomeData.menuItems.filter { it.restaurantId == restaurantId }
-    val foodCategories = listOf("All") + restaurantMenu.map { it.category }.distinct()
-
-    var selectedCategory by remember { mutableStateOf("All") }
-
-    val filteredItems = if (selectedCategory == "All") {
-        restaurantMenu
-    } else {
-        restaurantMenu.filter { it.category == selectedCategory }
-    }
-
-    val context = LocalContext.current
+    val filteredItems = uiState.filteredItems
+    val categoryOptions = uiState.categories
 
     Box(modifier = modifier.fillMaxSize()) {
 
@@ -95,13 +90,28 @@ fun RestaurantScreen(
                         .fillMaxWidth()
                         .height(220.dp)
                 ) {
-                    val imageResId = restaurant.imageUrl.toIntOrNull() ?: 0
-                    Image(
-                        painter = painterResource(id = imageResId),
-                        contentDescription = "Restaurant header",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
+                    val imageResId = context.resources.getIdentifier(restaurant.imageUrl, "drawable", context.packageName)
+                    if (imageResId != 0) {
+                        Image(
+                            painter = painterResource(id = imageResId),
+                            contentDescription = "Restaurant header",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = restaurant.name,
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -216,14 +226,38 @@ fun RestaurantScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    foodCategories.forEach { category ->
-                        val isSelected = selectedCategory == category
+                    val allSelected = uiState.selectedCategoryId == null
+                    FilterChip(
+                        selected = allSelected,
+                        onClick = { viewModel.selectCategory(null) },
+                        label = {
+                            Text(
+                                "All",
+                                fontWeight = if (allSelected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            labelColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = allSelected,
+                            borderColor = MaterialTheme.colorScheme.outline,
+                            selectedBorderColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+
+                    categoryOptions.forEach { category ->
+                        val isSelected = uiState.selectedCategoryId == category.id
                         FilterChip(
                             selected = isSelected,
-                            onClick = { selectedCategory = category },
+                            onClick = { viewModel.selectCategory(category.id) },
                             label = {
                                 Text(
-                                    category,
+                                    category.name,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
                             },

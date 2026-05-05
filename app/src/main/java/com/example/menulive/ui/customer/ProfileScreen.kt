@@ -3,16 +3,18 @@ package com.example.menulive.ui.customer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,8 +23,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.menulive.data.repository.local.ProfileMenuItemData
-import com.example.menulive.data.repository.local.UserProfile
+import com.example.menulive.data.model.User
+import com.example.menulive.ui.customer.components.profile.ProfileMenuItemData
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
 import com.example.menulive.ui.theme.MenuLiveTheme
 import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
 
@@ -30,9 +33,23 @@ import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
-    viewModel: ProfileViewModel = viewModel()
+    userId: String = "user_1",
+    onEditProfile: () -> Unit = {},
+    viewModel: ProfileViewModel = run {
+        val appFactory = rememberAppViewModelFactory(customerId = userId)
+        viewModel(factory = appFactory)
+    }
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val menuItems = remember {
+        listOf(
+            ProfileMenuItemData("Edit Profile", Icons.Default.Person),
+            ProfileMenuItemData("Saved Addresses", Icons.Default.LocationOn),
+            ProfileMenuItemData("Notifications", Icons.Default.Notifications),
+            ProfileMenuItemData("Payment Methods", Icons.Default.CreditCard),
+            ProfileMenuItemData("Help & Support", Icons.AutoMirrored.Filled.Help)
+        )
+    }
 
     // Using Box to layer the TopAppBar over the scrolling content
     Box(modifier = modifier.fillMaxSize()) {
@@ -53,7 +70,7 @@ fun ProfileScreen(
             }
 
             // Menu List
-            items(uiState.menuItems) { menuItem ->
+            itemsIndexed(menuItems) { _, menuItem ->
                 ProfileMenuItem(
                     item = menuItem,
                     trailingContent = if (menuItem.label == "Notifications") {
@@ -63,7 +80,12 @@ fun ProfileScreen(
                                 onCheckedChange = { viewModel.toggleNotifications() }
                             )
                         }
-                    } else null
+                    } else null,
+                    onClick = {
+                        if (menuItem.label == "Edit Profile") {
+                            onEditProfile()
+                        }
+                    }
                 )
             }
 
@@ -106,7 +128,15 @@ fun ProfileScreen(
 }
 
 @Composable
-fun UserInfoCard(user: UserProfile) {
+fun UserInfoCard(user: User) {
+    val initials = user.fullName
+        .trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercaseChar().toString() }
+        .ifBlank { "U" }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -126,7 +156,7 @@ fun UserInfoCard(user: UserProfile) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = user.initials,
+                    text = initials,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -138,7 +168,7 @@ fun UserInfoCard(user: UserProfile) {
             // Info
             Column {
                 Text(
-                    text = user.name,
+                    text = user.fullName,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -156,10 +186,11 @@ fun UserInfoCard(user: UserProfile) {
 @Composable
 fun ProfileMenuItem(
     item: ProfileMenuItemData,
-    trailingContent: @Composable (() -> Unit)? = null
+    trailingContent: @Composable (() -> Unit)? = null,
+    onClick: () -> Unit = {}
 ) {
     Surface(
-        onClick = { /* TODO */ },
+        onClick = onClick,
         shape = RoundedCornerShape(12.dp),
         color = Color.Transparent
     ) {

@@ -17,16 +17,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.menulive.data.repository.local.HomeData
-import com.example.menulive.data.repository.local.orders
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
 import com.example.menulive.ui.theme.MenuLiveTheme
 
 @Composable
-fun OrderHistoryScreen() {
+fun OrderHistoryScreen(
+    userId: String = "user_1"
+) {
+    val appFactory = rememberAppViewModelFactory(customerId = userId)
+    val viewModel: OrderHistoryViewModel = viewModel(factory = appFactory)
+    val uiState by viewModel.uiState.collectAsState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -50,8 +59,8 @@ fun OrderHistoryScreen() {
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(orders) { order ->
-                val restaurant = HomeData.restaurants.find { it.restaurantId == order.restaurantId }
+            items(uiState.orders) { order ->
+                val restaurant = uiState.restaurantsById[order.restaurantId]
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),

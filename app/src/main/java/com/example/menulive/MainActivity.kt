@@ -21,6 +21,7 @@ import com.example.menulive.ui.components.auth.EnableLocationScreen
 import com.example.menulive.ui.components.auth.SignInScreen
 import com.example.menulive.ui.components.navigation.BottomNavigationBar
 import com.example.menulive.ui.components.navigation.Screen
+import com.example.menulive.ui.customer.EditProfileScreen
 import com.example.menulive.ui.customer.HomeScreen
 import com.example.menulive.ui.customer.OrderHistoryScreen
 import com.example.menulive.ui.customer.ProfileScreen
@@ -117,9 +118,13 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Profile.route) {
-                            ProfileScreen(modifier = Modifier)
+                            ProfileScreen(
+                                modifier = Modifier,
+                                onEditProfile = {
+                                    navController.navigate("edit_profile/user_1")
+                                }
+                            )
                         }
-
 
                         composable(
                             route = "restaurant/{restaurantId}",
@@ -145,6 +150,17 @@ class MainActivity : ComponentActivity() {
                                 itemId = itemId,
                                 navController = navController,
                                 modifier = Modifier
+                            )
+                        }
+
+                        composable(
+                            route = "edit_profile/{userId}",
+                            arguments = listOf(navArgument("userId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val userId = backStackEntry.arguments?.getString("userId") ?: "user_1"
+                            EditProfileScreen(
+                                navController = navController,
+                                userId = userId
                             )
                         }
                     }

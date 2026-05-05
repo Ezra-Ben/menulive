@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,15 +27,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.menulive.data.model.AvailabilityStatus
 import com.example.menulive.viewmodel.customer.home.MenuItemViewModel
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuItemScreen(
     itemId: String,
     navController: NavController,
-    modifier: Modifier = Modifier,
-    viewModel: MenuItemViewModel = viewModel()
+    modifier: Modifier = Modifier
 ) {
+    val appFactory = rememberAppViewModelFactory()
+    val viewModel: MenuItemViewModel = viewModel(factory = appFactory)
+
     LaunchedEffect(itemId) {
         viewModel.loadItem(itemId)
     }
@@ -70,7 +74,8 @@ fun MenuItemScreen(
                     .verticalScroll(rememberScrollState())
             ) {
                 // Item Image
-                val imageResId = menuItem.imageUrl.toIntOrNull() ?: 0
+                val context = LocalContext.current
+                val imageResId = context.resources.getIdentifier(menuItem.imageUrl, "drawable", context.packageName)
                 if (imageResId != 0) {
                     Image(
                         painter = painterResource(id = imageResId),
@@ -102,7 +107,7 @@ fun MenuItemScreen(
                             modifier = Modifier.weight(1f)
                         )
                         Text(
-                            text = "${menuItem.price.toInt()} UGX",
+                            text = "${menuItem.price} UGX",
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
