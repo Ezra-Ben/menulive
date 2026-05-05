@@ -1,16 +1,39 @@
 package com.example.menulive.data.model
 
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "menu_items",
+    foreignKeys = [
+        ForeignKey(
+            entity = Category::class,
+            parentColumns = ["id"],
+            childColumns = ["categoryId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Restaurant::class,
+            parentColumns = ["restaurantId"],
+            childColumns = ["restaurantId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("categoryId"), Index("restaurantId")]
+)
 data class MenuItem(
-    val menuItemId: String,
-    val restaurantId: String,
-    val name: String,
-    val description: String,
-    val category: String,
-    val imageUrl: String,
-    val price: Double,
-    val availabilityStatus: AvailabilityStatus,
-    val quantityRemaining: Int,
-    val isActive: Boolean
+    @PrimaryKey
+    val menuItemId: String = "",
+    val restaurantId: String = "",
+    val name: String = "",
+    val description: String = "",
+    val categoryId: Int = 0,
+    val imageUrl: String = "",
+    val price: Int = 0,
+    val availabilityStatus: AvailabilityStatus = AvailabilityStatus.AVAILABLE,
+    val quantityRemaining: Int = 0,
+    val isActive: Boolean = true
 )
 
 enum class AvailabilityStatus {

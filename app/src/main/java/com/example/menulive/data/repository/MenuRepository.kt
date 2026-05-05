@@ -1,48 +1,33 @@
 package com.example.menulive.data.repository
 
-import com.example.menulive.data.model.AvailabilityStatus
+import com.example.menulive.data.local.dao.MenuItemDao
 import com.example.menulive.data.model.MenuItem
+import kotlinx.coroutines.flow.Flow
 
-class MenuRepository {
+class MenuRepository(private val menuItemDao: MenuItemDao) {
+    val allMenuItems: Flow<List<MenuItem>> = menuItemDao.getAllMenuItems()
 
-    fun getMenuItems(vendorId: String): List<MenuItem> {
-        return listOf(
-            MenuItem(
-                menuItemId = "m1",
-                restaurantId = vendorId,
-                name = "Rolex",
-                description = "",
-                category = "",
-                imageUrl = "",
-                price = 5000.0,
-                availabilityStatus = AvailabilityStatus.AVAILABLE,
-                quantityRemaining = 3,
-                isActive = true
-            ),
-            MenuItem(
-                menuItemId = "m2",
-                restaurantId = vendorId,
-                name = "Pilau",
-                description = "",
-                category = "",
-                imageUrl = "",
-                price = 8000.0,
-                availabilityStatus = AvailabilityStatus.AVAILABLE,
-                quantityRemaining = 10,
-                isActive = true
-            ),
-            MenuItem(
-                menuItemId = "m3",
-                restaurantId = vendorId,
-                name = "Chapati",
-                description = "",
-                category = "",
-                imageUrl = "",
-                price = 2000.0,
-                availabilityStatus = AvailabilityStatus.NOT_AVAILABLE,
-                quantityRemaining = 0,
-                isActive = true
-            )
-        )
+    fun getMenuItemsByRestaurant(restaurantId: String): Flow<List<MenuItem>> {
+        return menuItemDao.getMenuItemsByRestaurant(restaurantId)
+    }
+
+    fun getMenuItemsByCategory(categoryId: Int): Flow<List<MenuItem>> {
+        return menuItemDao.getMenuItemsByCategory(categoryId)
+    }
+
+    suspend fun getMenuItemById(id: String): MenuItem? {
+        return menuItemDao.getMenuItemById(id)
+    }
+
+    suspend fun insertMenuItem(menuItem: MenuItem) {
+        menuItemDao.insertMenuItem(menuItem)
+    }
+
+    suspend fun updateMenuItem(menuItem: MenuItem) {
+        menuItemDao.updateMenuItem(menuItem)
+    }
+
+    suspend fun deleteMenuItem(menuItem: MenuItem) {
+        menuItemDao.deleteMenuItem(menuItem)
     }
 }

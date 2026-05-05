@@ -16,9 +16,23 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.menulive.data.model.UserRole
+import com.example.menulive.viewmodel.auth.AuthViewModel
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
 
 @Composable
 fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {
+    val appFactory = rememberAppViewModelFactory()
+    val authViewModel: AuthViewModel = viewModel(factory = appFactory)
+    val uiState by authViewModel.uiState.collectAsState()
+
+    LaunchedEffect(uiState.isAuthenticated) {
+        if (uiState.isAuthenticated) {
+            onSignIn()
+        }
+    }
+
     var phone    by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -52,7 +66,7 @@ fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(36.dp))
         Button(
-            onClick  = onSignIn,
+            onClick  = { authViewModel.signIn(phone) },
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape    = RoundedCornerShape(16.dp),
             colors   = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -82,6 +96,16 @@ fun SignInScreen(onSignIn: () -> Unit, onSignUp: () -> Unit) {
 
 @Composable
 fun CreateAccountScreen(onSignUp: () -> Unit) {
+    val appFactory = rememberAppViewModelFactory()
+    val authViewModel: AuthViewModel = viewModel(factory = appFactory)
+    val uiState by authViewModel.uiState.collectAsState()
+
+    LaunchedEffect(uiState.isAuthenticated) {
+        if (uiState.isAuthenticated) {
+            onSignUp()
+        }
+    }
+
     var email    by remember { mutableStateOf("") }
     var phone    by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -126,7 +150,7 @@ fun CreateAccountScreen(onSignUp: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(36.dp))
         Button(
-            onClick  = onSignUp,
+            onClick  = { authViewModel.signUp(email, phone, UserRole.CUSTOMER) },
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape    = RoundedCornerShape(16.dp),
             colors   = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)

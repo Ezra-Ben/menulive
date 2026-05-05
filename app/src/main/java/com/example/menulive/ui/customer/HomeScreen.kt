@@ -23,18 +23,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.ui.customer.components.home.CategoryCard
-import com.example.menulive.ui.customer.components.home.MenuItemCard
 import com.example.menulive.ui.customer.components.home.HomeHeader
 import com.example.menulive.ui.customer.components.home.HomeSearchBar
+import com.example.menulive.ui.customer.components.home.MenuItemCard
 import com.example.menulive.ui.customer.components.home.RestaurantCard
 import com.example.menulive.viewmodel.customer.home.HomeViewModel
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
 
 @Composable
 fun HomeScreen(
     onRestaurantClick: (String) -> Unit,
     onMenuItemClick: (String) -> Unit,
-    paddingValues: PaddingValues, 
-    viewModel: HomeViewModel = viewModel()
+    paddingValues: PaddingValues,
+    viewModel: HomeViewModel = run {
+        val appFactory = rememberAppViewModelFactory()
+        viewModel(factory = appFactory)
+    }
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -124,7 +128,7 @@ fun HomeScreen(
                 name = restaurant.name,
                 type = restaurant.categories.joinToString(", "),
                 distance = "${restaurant.distance} km",
-                image = restaurant.imageUrl.toIntOrNull() ?: 0,
+                imageUrl = restaurant.imageUrl,
                 onClick = { onRestaurantClick(restaurant.restaurantId) }
             )
             Spacer(modifier = Modifier.height(12.dp))

@@ -2,7 +2,8 @@ package com.example.menulive.viewmodel.customer.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.menulive.data.repository.local.HomeData
+import com.example.menulive.data.repository.MenuRepository
+import com.example.menulive.data.repository.RestaurantRepository
 import com.example.menulive.data.model.Category
 import com.example.menulive.data.model.MenuItem
 import com.example.menulive.data.model.Restaurant
@@ -22,20 +23,23 @@ data class HomeUiState(
     val selectedNavigationItem: Int = 0
 )
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(
+    private val restaurantRepository: RestaurantRepository,
+    private val menuRepository: MenuRepository
+) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
     private val _selectedCategoryId = MutableStateFlow<Int?>(null)
     private val _selectedNavigationItem = MutableStateFlow(0)
 
-    private val _foods = MutableStateFlow(HomeData.menuItems)
-    private val _restaurants = MutableStateFlow(HomeData.restaurants)
-    private val _categories = MutableStateFlow(HomeData.categories)
-
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
     val uiState: StateFlow<HomeUiState> = combine(
-        combine(_categories, _foods, _restaurants) { c, f, r -> Triple(c, f, r) },
+        combine(
+            restaurantRepository.allCategories,
+            menuRepository.allMenuItems,
+            restaurantRepository.allRestaurants
+        ) { c, f, r -> Triple(c, f, r) },
         _searchQuery,
         _selectedCategoryId,
         _selectedNavigationItem
@@ -44,15 +48,14 @@ class HomeViewModel : ViewModel() {
 
         val filtered = foods.filter { food ->
             val restaurant = restaurants.find { it.restaurantId == food.restaurantId }
-            
+
             val matchesQuery = if (query.isBlank()) true else {
                 food.name.contains(query, ignoreCase = true) ||
                         restaurant?.name?.contains(query, ignoreCase = true) == true
             }
-            
+
             val matchesCategory = if (selectedCatId == null) true else {
-                val category = categories.find { it.id == selectedCatId }
-                food.category.equals(category?.name, ignoreCase = true)
+                food.categoryId == selectedCatId
             }
 
             matchesQuery && matchesCategory

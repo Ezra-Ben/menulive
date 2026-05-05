@@ -15,14 +15,19 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.R
 import com.example.menulive.ui.vendor.components.DashboardCard
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
 import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 
 @Composable
-fun VendorDashboardScreen(
-    viewModel: VendorDashboardViewModel = VendorDashboardViewModel()
-) {
+fun VendorDashboardScreen() {
+
+    // Proper ViewModel injection
+    val factory = rememberAppViewModelFactory()
+    val viewModel: VendorDashboardViewModel = viewModel(factory = factory)
+
     val state by viewModel.uiState.collectAsState()
 
     Column(
@@ -32,7 +37,7 @@ fun VendorDashboardScreen(
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
 
-        // 🔷 VIP HEADER (CENTERED)
+        // 🔷 HEADER
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.Start
@@ -57,6 +62,7 @@ fun VendorDashboardScreen(
         Spacer(modifier = Modifier.height(28.dp))
 
 
+        // 🔷 SUMMARY CARDS
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -81,6 +87,7 @@ fun VendorDashboardScreen(
         Spacer(modifier = Modifier.height(28.dp))
 
 
+        // 🔷 POPULAR ITEMS
         Text(
             text = "Popular Items",
             style = MaterialTheme.typography.titleMedium,
@@ -100,7 +107,7 @@ fun VendorDashboardScreen(
                     "Rolex" -> R.drawable.rolex
                     "Pilau" -> R.drawable.rice
                     "Chapati" -> R.drawable.chicken
-                    else -> R.drawable.placeholder// fallback
+                    else -> R.drawable.placeholder
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -127,6 +134,7 @@ fun VendorDashboardScreen(
         Spacer(modifier = Modifier.height(28.dp))
 
 
+        // 🔷 LOW STOCK
         Text(
             text = "Low Stock Items",
             style = MaterialTheme.typography.titleMedium,

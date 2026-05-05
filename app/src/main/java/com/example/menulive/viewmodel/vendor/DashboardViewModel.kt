@@ -11,8 +11,8 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class VendorDashboardViewModel(
-    private val orderRepository: OrderRepository = OrderRepository(),
-    private val menuRepository: MenuRepository = MenuRepository()
+    private val orderRepository: OrderRepository,
+    private val menuRepository: MenuRepository
 ) : ViewModel() {
 
     data class UiState(
@@ -36,37 +36,44 @@ class VendorDashboardViewModel(
 
     private fun loadDashboard() {
         viewModelScope.launch {
-            val vendorId = "vendor1"
 
-            val orders = orderRepository.getOrdersByVendor(vendorId)
-            val menuItems = menuRepository.getMenuItems(vendorId)
+            val vendorId = "res_1"
+            menuRepository.getMenuItemsByRestaurant(vendorId)
+                .collect { menuItems ->
 
-            val today = Calendar.getInstance()
+                    orderRepository.getOrdersByVendor(vendorId)
+                        .collect { orders ->
 
-            val todayOrders = orders.count { order ->
-                isSameDay(order.createdAt.time, today)
-            }
+                            val today = Calendar.getInstance()
 
-            // Popular items
-            val popular = orders
-                .flatMap { it.items }
-                .groupBy { it.menuItemId }
-                .mapValues { entry -> entry.value.sumOf { it.quantity } }
-                .toList()
-                .sortedByDescending { it.second }
-                .take(3)
-                .mapNotNull { (menuItemId, _) ->
-                    menuItems.find { it.menuItemId == menuItemId }
+                            val todayOrders = orders.count {
+                                isSameDay(it.createdAt.time, today)
+                            }
+
+                            val popular = orders
+                                .flatMap { it.items }
+                                .groupBy { it.menuItemId }
+                                .mapValues { entry ->
+                                    entry.value.sumOf { it.quantity }
+                                }
+                                .toList()
+                                .sortedByDescending { it.second }
+                                .take(3)
+                                .mapNotNull { (id, _) ->
+                                    menuItems.find { it.menuItemId == id }
+                                }
+
+                            val lowStock = menuItems.filter {
+                                it.quantityRemaining <= 5
+                            }
+
+                            _uiState.value = UiState(
+                                todayOrdersCount = todayOrders,
+                                lowStockItems = lowStock,
+                                popularItems = popular
+                            )
+                        }
                 }
-
-            // Low stock
-            val lowStock = menuItems.filter { it.quantityRemaining <= 5 }
-
-            _uiState.value = UiState(
-                todayOrdersCount = todayOrders,
-                lowStockItems = lowStock,
-                popularItems = popular
-            )
         }
     }
 }
