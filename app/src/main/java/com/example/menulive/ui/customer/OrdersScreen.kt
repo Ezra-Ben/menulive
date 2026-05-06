@@ -1,133 +1,136 @@
 package com.example.menulive.ui.customer
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Text
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
-import com.example.menulive.viewmodel.rememberAppViewModelFactory
+import com.example.menulive.data.model.Order
+import com.example.menulive.data.repository.local.OrderData
 import com.example.menulive.ui.theme.MenuLiveTheme
+import com.example.menulive.ui.utils.statusColor
+import com.example.menulive.ui.utils.statusText
+import com.example.menulive.viewmodel.customer.order.OrderViewModel
+
 
 @Composable
 fun OrderHistoryScreen(
-    userId: String = "user_1"
+    viewModel: OrderViewModel = viewModel(),
+    onOrderClick: (Int) -> Unit
 ) {
-    val appFactory = rememberAppViewModelFactory(customerId = userId)
-    val viewModel: OrderHistoryViewModel = viewModel(factory = appFactory)
-    val uiState by viewModel.uiState.collectAsState()
 
+    OrderHistoryContent(
+        orders = viewModel.orders,
+        onOrderClick = { orderId ->
+            viewModel.selectOrder(orderId)
+            onOrderClick(orderId)
+        }
+    )
+}
+
+
+@Composable
+fun OrderHistoryContent(
+    orders: List<Order>,
+    onOrderClick: (Int) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(16.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "My Orders",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        Text(
+            text = "My Orders",
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(uiState.orders) { order ->
-                val restaurant = uiState.restaurantsById[order.restaurantId]
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = restaurant?.name ?: "Unknown Restaurant",
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text(
-                                text = order.orderStatus.name,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        
-                        Spacer(modifier = Modifier.height(8.dp))
-                        
-                        Text(
-                            text = "Order ID: ${order.orderId}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        
-                        Text(
-                            text = "Placed on: ${order.createdAt}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "Total Amount",
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = "${order.totalAmount} UGX",
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
+            items(orders) { order ->
+                OrderHistoryCard(
+                    order = order,
+                    onClick = { onOrderClick(order.orderId) }
+                )
             }
         }
     }
 }
 
+
+@Composable
+fun OrderHistoryCard(
+    order: Order,
+    onClick: () -> Unit
+) {
+    val itemTeaser = order.items
+        .take(2)
+        .joinToString(", ") { it.name }
+        .let { if (order.items.size > 2) "$it..." else it }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Restaurant #${order.restaurantId}",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = statusText(order.orderStatus),
+                    color = statusColor(order.orderStatus, MaterialTheme.colorScheme)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = itemTeaser)
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = order.placedAt)
+                Text(text = "Order #${order.orderId}")
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp),
+                thickness = DividerDefaults.Thickness
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Total")
+                Text("UGX ${order.total}")
+            }
+        }
+    }
+}
+
+
 @Preview(showBackground = true)
 @Composable
 fun OrderHistoryScreenPreview() {
     MenuLiveTheme {
-        OrderHistoryScreen()
+
+        OrderHistoryContent(
+            orders = OrderData.orders,
+            onOrderClick = {}
+        )
     }
 }
