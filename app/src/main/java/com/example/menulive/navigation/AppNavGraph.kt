@@ -12,7 +12,9 @@ import androidx.navigation.navArgument
 import com.example.menulive.ui.components.auth.AppScreen
 import com.example.menulive.ui.components.auth.CreateAccountScreen
 import com.example.menulive.ui.components.auth.EnableLocationScreen
+import com.example.menulive.ui.components.auth.OnboardingScreen
 import com.example.menulive.ui.components.auth.SignInScreen
+import com.example.menulive.ui.components.auth.SplashScreen
 import com.example.menulive.ui.components.navigation.Screen
 import com.example.menulive.ui.customer.EditProfileScreen
 import com.example.menulive.ui.customer.HomeScreen
@@ -29,9 +31,29 @@ fun AppNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = AppScreen.SignIn.name,
+        startDestination = AppScreen.SplashScreen.name,
         modifier = Modifier.padding(innerPadding)
     ) {
+
+        composable(AppScreen.SplashScreen.name) {
+            SplashScreen(
+                onTimeout = {
+                    navController.navigate(AppScreen.Onboarding.name) {
+                        popUpTo(AppScreen.SplashScreen.name) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(AppScreen.Onboarding.name) {
+            OnboardingScreen(
+                onFinished = {
+                    navController.navigate(AppScreen.SignIn.name) {
+                        popUpTo(AppScreen.Onboarding.name) { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable(AppScreen.SignIn.name) {
             SignInScreen(
