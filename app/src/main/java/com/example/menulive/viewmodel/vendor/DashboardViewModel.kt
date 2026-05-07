@@ -5,9 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.MenuItem
 import com.example.menulive.data.repository.MenuRepository
 import com.example.menulive.data.repository.OrderRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.*
 import java.util.Calendar
 
 class VendorDashboardViewModel(
@@ -21,12 +19,7 @@ class VendorDashboardViewModel(
         val popularItems: List<MenuItem> = emptyList()
     )
 
-    private val _uiState = MutableStateFlow(UiState())
-    val uiState: StateFlow<UiState> = _uiState
-
-    init {
-        loadDashboard()
-    }
+    private val vendorId = "res_1"
 
     private fun isSameDay(timestampMillis: Long, calendar: Calendar): Boolean {
         val orderCal = Calendar.getInstance().apply { timeInMillis = timestampMillis }
@@ -34,46 +27,42 @@ class VendorDashboardViewModel(
                 orderCal.get(Calendar.DAY_OF_YEAR) == calendar.get(Calendar.DAY_OF_YEAR)
     }
 
-    private fun loadDashboard() {
-        viewModelScope.launch {
+    val uiState: StateFlow<UiState> = combine(
+        menuRepository.getMenuItemsByRestaurant(vendorId),
+        orderRepository.getOrdersByVendor(vendorId)
+    ) { menuItems, orders ->
 
-            val vendorId = "res_1"
-            menuRepository.getMenuItemsByRestaurant(vendorId)
-                .collect { menuItems ->
+        val today = Calendar.getInstance()
 
-                    orderRepository.getOrdersByVendor(vendorId)
-                        .collect { orders ->
-
-                            val today = Calendar.getInstance()
-
-                            val todayOrders = orders.count {
-                                isSameDay(it.createdAt.time, today)
-                            }
-
-                            val popular = orders
-                                .flatMap { it.items }
-                                .groupBy { it.menuItemId }
-                                .mapValues { entry ->
-                                    entry.value.sumOf { it.quantity }
-                                }
-                                .toList()
-                                .sortedByDescending { it.second }
-                                .take(3)
-                                .mapNotNull { (id, _) ->
-                                    menuItems.find { it.menuItemId == id }
-                                }
-
-                            val lowStock = menuItems.filter {
-                                it.quantityRemaining <= 5
-                            }
-
-                            _uiState.value = UiState(
-                                todayOrdersCount = todayOrders,
-                                lowStockItems = lowStock,
-                                popularItems = popular
-                            )
-                        }
-                }
+        val todayOrders = orders.count {
+            isSameDay(it.createdAt.time, today)
         }
-    }
+
+        val popular = orders
+            .flatMap { it.items }
+            .groupBy { it.menuItemId }
+            .mapValues { entry ->
+                entry.value.sumOf { it.quantity }
+            }
+            .toList()
+            .sortedByDescending { it.second }
+            .take(3)
+            .mapNotNull { (id, _) ->
+                menuItems.find { it.menuItemId == id }
+            }
+
+        val lowStock = menuItems.filter {
+            it.quantityRemaining <= 5
+        }
+
+        UiState(
+            todayOrdersCount = todayOrders,
+            lowStockItems = lowStock,
+            popularItems = popular
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = UiState()
+    )
 }
