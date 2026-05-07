@@ -28,3 +28,48 @@ enum class OrderStatus {
     DISPATCHED,
     COMPLETED
 }
+enum class OrderType {
+    PICKUP,
+    DELIVERY
+}
+
+
+enum class OrderStatus {
+    PENDING,
+    CONFIRMED,
+    REJECTED,
+    PREPARING,
+    READY,
+    DISPATCHED,
+    COMPLETED,
+
+}
+
+
+data class Order(
+    val orderID:String,
+    val restaurantId: Int,
+    val customerId:Int,
+    val orderStatus: OrderStatus,
+    val items:List<Food>,
+    val total:Int,
+    val orderType: OrderType,
+
+    val placedAt: String,
+    val estimatedPickupTime: String? = null,
+    val estimatedDeliveryTime: String? = null,
+    val completedAt: String? = null,
+
+    val deliveryPerson: DeliveryPerson? = null
+
+
+
+
+)
+data class DeliveryPerson (
+    val id :Int,
+    val name:String,
+    val phoneNumber:String
+
+)
+
