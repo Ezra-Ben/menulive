@@ -75,7 +75,9 @@ object AppContainer {
 
     fun getOrderRepository(context: Context): OrderRepository {
         return orderRepository ?: synchronized(this) {
-            orderRepository ?: OrderRepository(getDatabase(context).orderDao()).also {
+            orderRepository ?: OrderRepository(
+                getDatabase(context).orderDao()
+            ).also {
                 orderRepository = it
             }
         }

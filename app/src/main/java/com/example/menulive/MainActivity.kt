@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
@@ -21,20 +22,21 @@ import com.example.menulive.ui.components.auth.EnableLocationScreen
 import com.example.menulive.ui.components.auth.SignInScreen
 import com.example.menulive.ui.components.navigation.BottomNavigationBar
 import com.example.menulive.ui.components.navigation.Screen
-import com.example.menulive.ui.customer.EditProfileScreen
 import com.example.menulive.ui.customer.HomeScreen
 import com.example.menulive.ui.customer.OrderHistoryScreen
 import com.example.menulive.ui.customer.ProfileScreen
-import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
 import com.example.menulive.ui.customer.SearchScreen
 import com.example.menulive.ui.customer.components.home.screens.MenuItemScreen
+import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
+import com.example.menulive.ui.vendor.VendorDashboardScreen
+import com.example.menulive.ui.vendor.navigation.VendorBottomBar
+import com.example.menulive.ui.vendor.navigation.VendorScreen
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
 
         setContent {
@@ -50,13 +52,15 @@ class MainActivity : ComponentActivity() {
                     AppScreen.EnableLocation.name
                 )
 
-                val showBottomBar = route !in authScreens
+                val isVendorRoute = route?.startsWith("vendor") == true
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
-                        if (showBottomBar) {
-                            BottomNavigationBar(navController)
+                        when {
+                            route in authScreens -> Unit
+                            isVendorRoute -> VendorBottomBar(navController)
+                            else -> BottomNavigationBar(navController)
                         }
                     }
                 ) { innerPadding ->
@@ -70,7 +74,12 @@ class MainActivity : ComponentActivity() {
                         composable(AppScreen.SignIn.name) {
                             SignInScreen(
                                 onSignIn = {
-                                    navController.navigate(AppScreen.EnableLocation.name)
+                                    val isVendor = true // temporary test mode
+                                    if (isVendor) {
+                                        navController.navigate(VendorScreen.DASHBOARD)
+                                    } else {
+                                        navController.navigate(AppScreen.EnableLocation.name)
+                                    }
                                 },
                                 onSignUp = {
                                     navController.navigate(AppScreen.CreateAccount.name)
@@ -118,12 +127,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Profile.route) {
-                            ProfileScreen(
-                                modifier = Modifier,
-                                onEditProfile = {
-                                    navController.navigate("edit_profile/user_1")
-                                }
-                            )
+                            ProfileScreen(modifier = Modifier)
                         }
 
                         composable(
@@ -153,15 +157,20 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        composable(
-                            route = "edit_profile/{userId}",
-                            arguments = listOf(navArgument("userId") { type = NavType.StringType })
-                        ) { backStackEntry ->
-                            val userId = backStackEntry.arguments?.getString("userId") ?: "user_1"
-                            EditProfileScreen(
-                                navController = navController,
-                                userId = userId
-                            )
+                        composable(VendorScreen.DASHBOARD) {
+                            VendorDashboardScreen()
+                        }
+
+                        composable(VendorScreen.MENU) {
+                            Text("Vendor Menu Screen")
+                        }
+
+                        composable(VendorScreen.ORDERS) {
+                            Text("Vendor Orders Screen")
+                        }
+
+                        composable(VendorScreen.PROFILE) {
+                            Text("Vendor Profile Screen")
                         }
                     }
                 }
