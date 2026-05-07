@@ -29,7 +29,7 @@ import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
 import com.example.menulive.ui.customer.SearchScreen
 import com.example.menulive.ui.customer.components.home.screens.MenuItemScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
-
+import com.example.menulive.ui.vendor.MenuScreen
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
 
                     NavHost(
                         navController = navController,
-                        startDestination = AppScreen.SignIn.name,
+                        startDestination =AppScreen.SignIn.name,
                         modifier = Modifier.padding(innerPadding)
                     ) {
 
@@ -128,9 +128,12 @@ class MainActivity : ComponentActivity() {
 
                         composable(
                             route = "restaurant/{restaurantId}",
-                            arguments = listOf(navArgument("restaurantId") { type = NavType.StringType })
+                            arguments = listOf(navArgument("restaurantId") {
+                                type = NavType.StringType
+                            })
                         ) { backStackEntry ->
-                            val restaurantId = backStackEntry.arguments?.getString("restaurantId") ?: ""
+                            val restaurantId =
+                                backStackEntry.arguments?.getString("restaurantId") ?: ""
                             RestaurantScreen(
                                 restaurantId = restaurantId,
                                 modifier = Modifier,
@@ -162,6 +165,10 @@ class MainActivity : ComponentActivity() {
                                 navController = navController,
                                 userId = userId
                             )
+                        }
+                        // Route to MenuScreen - connects to vendor menu management
+                        composable(route = "vendor_menu") {
+                            MenuScreen(restaurantId = "res_1")
                         }
                     }
                 }

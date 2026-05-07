@@ -15,7 +15,7 @@ import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
 import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
 import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
-
+import com.example.menulive.viewmodel.vendor.MenuViewModel
 class AppViewModelFactory(
     private val menuRepo: MenuRepository,
     private val userRepo: UserRepository,
@@ -53,6 +53,10 @@ class AppViewModelFactory(
                 restaurantId = requireId(restaurantId, "restaurantId"),
                 restaurantRepository = restaurantRepo,
                 menuRepository = menuRepo
+            )
+            modelClass.isAssignableFrom(MenuViewModel::class.java) -> MenuViewModel(
+                menuRepository = menuRepo,
+                restaurantId   = requireId(restaurantId, "restaurantId")
             )
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         } as T

@@ -6,8 +6,17 @@
       "email": "john@example.com",
       "phoneNumber": "+256700123456",
       "role": "CUSTOMER"
+    },
+    {
+      "userId": "vendor_1",
+      "fullName": "Chicken palace",
+      "email": "chiku@gmail.com",
+      "phoneNumber": "+256756720484",
+
+      "role": "VENDOR"
     }
   ],
+
   "categories": [
     {"id": 1, "name": "Main Food", "icon": "🍲"},
     {"id": 2, "name": "Fast Food", "icon": "🍔"},
@@ -73,7 +82,7 @@
     },
     {
       "menuItemId": "item_3",
-      "restaurantId": "res_2",
+      "restaurantId": "res_1",
       "name": "Chicken Stew",
       "description": "Home-style chicken stew with local spices.",
       "categoryId": 1,
