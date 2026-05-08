@@ -9,7 +9,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -17,25 +17,30 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.data.model.CartItem
 import com.example.menulive.data.model.OrderType
 import com.example.menulive.ui.theme.MenuLiveTheme
-import com.example.menulive.viewmodel.customer.restaurant.CartViewModel
+import com.example.menulive.viewmodel.customer.cart.CartViewModel
 import androidx.compose.ui.tooling.preview.Preview
+
+
 
 
 
 @Composable
 fun CartScreen(
-    viewModel: CartViewModel = viewModel(),
-    onOrderPlaced: () -> Unit       // navigate to Order History after placing
+    viewModel: CartViewModel,
+    onOrderPlaced: () -> Unit
 ) {
+
+    val uiState by viewModel.uiState.collectAsState()
+
     CartScreenContent(
-        cartItems = viewModel.cart.items,
+        cartItems = uiState.items,
         orderType = viewModel.orderType,
         deliveryAddress = viewModel.deliveryAddress,
-        total = viewModel.cartTotal,
-        canCheckout = viewModel.canCheckout,
+        total = uiState.totalAmount,
+        canCheckout = uiState.canCheckout,
         onIncrement = { viewModel.incrementQuantity(it) },
         onDecrement = { viewModel.decrementQuantity(it) },
-        onRemove = { viewModel.removeItem(it) },
+        onRemove = { viewModel.removeFromCart(it) },
         onOrderTypeChange = { viewModel.updateOrderType(it) },
         onAddressChange = { viewModel.updateAddress(it) },
         onPlaceOrder = {
@@ -45,8 +50,6 @@ fun CartScreen(
     )
 }
 
-
-
 @Composable
 fun CartScreenContent(
     cartItems: List<CartItem>,
@@ -54,9 +57,9 @@ fun CartScreenContent(
     deliveryAddress: String,
     total: Double,
     canCheckout: Boolean,
-    onIncrement: (Int) -> Unit,
-    onDecrement: (Int) -> Unit,
-    onRemove: (Int) -> Unit,
+    onIncrement: (CartItem) -> Unit,
+    onDecrement: (CartItem) -> Unit,
+    onRemove: (CartItem) -> Unit,
     onOrderTypeChange: (OrderType) -> Unit,
     onAddressChange: (String) -> Unit,
     onPlaceOrder: () -> Unit
@@ -88,20 +91,19 @@ fun CartScreenContent(
             return
         }
 
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(cartItems) { cartItem ->
-                CartItemCard(
-                    cartItem = cartItem,
-                    onIncrement = { onIncrement(cartItem.cartItemId) },
-                    onDecrement = { onDecrement(cartItem.cartItemId) },
-                    onRemove = { onRemove(cartItem.cartItemId) }
-                )
-            }
+    LazyColumn(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(cartItems) { cartItem ->
+            CartItemCard(
+                cartItem = cartItem,
+                onIncrement = { onIncrement(cartItem) },
+                onDecrement = { onDecrement(cartItem) },
+                onRemove = { onRemove(cartItem) }
+            )
         }
+    }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -174,9 +176,6 @@ fun CartScreenContent(
     }
 }
 
-
-
-
 @Composable
 fun CartItemCard(
     cartItem: CartItem,
@@ -195,7 +194,7 @@ fun CartItemCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-
+            // Item name + subtotal
             Column(modifier = Modifier.weight(1f)) {
                 Text(cartItem.name, style = MaterialTheme.typography.titleSmall)
                 Text(
@@ -205,11 +204,11 @@ fun CartItemCard(
                 )
             }
 
-
+            // Decrement / quantity / increment
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = onDecrement,
-                    enabled = cartItem.quantity > 1
+                    enabled = cartItem.quantity > 1   // greyed out at 1
                 ) {
                     Icon(Icons.Default.Remove, contentDescription = "Decrease")
                 }
@@ -225,7 +224,7 @@ fun CartItemCard(
                 }
             }
 
-
+            // Delete button
             IconButton(onClick = onRemove) {
                 Icon(
                     Icons.Default.Delete,
@@ -271,22 +270,23 @@ fun OrderTypeButton(
 fun CartScreenPreview() {
     val sampleItems = listOf(
         CartItem(
-            cartItemId = 1,
-            menuItemId = 1,
-            restaurantId = 1,
+            cartItemId = "item_1",
+            cartId = "cart_1",
+            menuItemId = "menu_1",
+
             name = "Rolex",
             unitPrice = 5000.00,
-            quantity = 2,
-            addedAt = "Just now"
+            quantity = 2
+
         ),
         CartItem(
-            cartItemId = 2,
-            menuItemId = 2,
-            restaurantId = 1,
+            cartItemId = "item_2",
+            cartId = "cart_1",
+            menuItemId = "menu_2",
+
             name = "Chips",
             unitPrice = 8000.00,
-            quantity = 1,
-            addedAt = "Just now"
+            quantity = 1
         )
     )
 

@@ -67,7 +67,7 @@ object AppContainer {
 
     fun getCartRepository(context: Context): CartRepository {
         return cartRepository ?: synchronized(this) {
-            cartRepository ?: CartRepository(getDatabase(context).cartItemDao()).also {
+            cartRepository ?: CartRepository(getDatabase(context).cartDao(),getDatabase(context).cartItemDao()).also {
                 cartRepository = it
             }
         }
@@ -75,7 +75,7 @@ object AppContainer {
 
     fun getOrderRepository(context: Context): OrderRepository {
         return orderRepository ?: synchronized(this) {
-            orderRepository ?: OrderRepository(getDatabase(context).orderDao()).also {
+            orderRepository ?: OrderRepository(getDatabase(context).orderDao(),getDatabase(context).orderItemDao()).also {
                 orderRepository = it
             }
         }

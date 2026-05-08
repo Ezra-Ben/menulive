@@ -7,34 +7,35 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.data.model.SearchResult
 import com.example.menulive.ui.theme.MenuLiveTheme
+import com.example.menulive.viewmodel.customer.search.SearchUiState
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
-fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
+fun SearchScreen(
+    viewModel: SearchViewModel
+) {
+    val uiState by viewModel.uiState.collectAsState()
 
     SearchContent(
-        searchText = viewModel.searchText,
-        results = viewModel.getResults(),
+        uiState = uiState,
         onSearchChange = { viewModel.onSearchTextChange(it) },
-        getRestaurantName = { id -> viewModel.getRestaurantById(id)?.name ?: "Unknown" }
+        getRestaurantName = { viewModel.getRestaurantName(it) }
     )
 }
 
 @Composable
 fun SearchContent(
-    searchText: String,
-    results: List<SearchResult>,
+    uiState: SearchUiState,
     onSearchChange: (String) -> Unit,
-    getRestaurantName: (Int) -> String
+    getRestaurantName: (String) -> String
 ) {
     Column(
         modifier = Modifier
@@ -42,14 +43,13 @@ fun SearchContent(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         OutlinedTextField(
-            value = searchText,
+            value = uiState.query,
             onValueChange = onSearchChange,
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("Search food or restaurant") },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            shape = RoundedCornerShape(12.dp), // Rounded corners make it look modern
+            shape = RoundedCornerShape(12.dp),
             singleLine = true,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.Transparent,
@@ -59,8 +59,7 @@ fun SearchContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-
-        if (searchText.isBlank()) {
+        if (uiState.query.isBlank()) {
 
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -76,9 +75,21 @@ fun SearchContent(
                     Text(
                         text = "Start typing to search",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
                 }
+            }
+        } else if (uiState.results.isEmpty()) {
+
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No results for \"${uiState.query}\"",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                )
             }
         } else {
 
@@ -86,8 +97,11 @@ fun SearchContent(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(results) { result ->
-                    SearchResultItem(result, getRestaurantName)
+                items(uiState.results) { result ->
+                    SearchResultItem(
+                        result = result,
+                        getRestaurantName = getRestaurantName
+                    )
                 }
             }
         }
@@ -95,7 +109,10 @@ fun SearchContent(
 }
 
 @Composable
-fun SearchResultItem(result: SearchResult, getRestaurantName: (Int) -> String) {
+fun SearchResultItem(
+    result: SearchResult,
+    getRestaurantName: (String) -> String
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp)
@@ -103,13 +120,31 @@ fun SearchResultItem(result: SearchResult, getRestaurantName: (Int) -> String) {
         Column(modifier = Modifier.padding(16.dp)) {
             when (result) {
                 is SearchResult.RestaurantResult -> {
-                    Text(result.restaurant.name, style = MaterialTheme.typography.titleMedium)
-                    Text("Restaurant", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        result.restaurant.name,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        "Restaurant",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
                 }
                 is SearchResult.MenuItemResult -> {
-                    Text(result.menuItem.name, style = MaterialTheme.typography.titleMedium)
-                    Text(getRestaurantName(result.menuItem.restaurantId), style = MaterialTheme.typography.bodySmall)
-                    Text("UGX ${result.menuItem.price}", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        result.menuItem.name,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        // ✅ String ID, looks up name from results
+                        getRestaurantName(result.menuItem.restaurantId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                    Text(
+                        "UGX ${result.menuItem.price}",
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
@@ -119,7 +154,15 @@ fun SearchResultItem(result: SearchResult, getRestaurantName: (Int) -> String) {
 @Preview(showBackground = true)
 @Composable
 fun SearchScreenPreview() {
+    val sampleState = SearchUiState(
+        query = "Rolex",
+        results = emptyList()
+    )
     MenuLiveTheme {
-        SearchScreen()
+        SearchContent(
+            uiState = sampleState,
+            onSearchChange = {},
+            getRestaurantName = { "Cafe Javas" }
+        )
     }
 }

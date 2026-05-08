@@ -1,54 +1,105 @@
 package com.example.menulive.viewmodel.customer.cart
 
+import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.menulive.data.model.CartItem
+import com.example.menulive.data.model.*
 import com.example.menulive.data.repository.CartRepository
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+import com.example.menulive.data.repository.OrderRepository
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.util.Date
+import java.util.UUID
 
 data class CartUiState(
     val items: List<CartItem> = emptyList(),
-    val totalAmount: Double = 0.0
+    val totalAmount: Double = 0.0,
+    val canCheckout: Boolean = false
 )
 
 class CartViewModel(
     private val cartRepository: CartRepository,
+    private val orderRepository: OrderRepository,
+    private val restaurantId: String,
     private val customerId: String
 ) : ViewModel() {
 
-    val uiState: StateFlow<CartUiState> = cartRepository.getCartItems(customerId)
-        .map { items ->
-            CartUiState(
-                items = items,
-                totalAmount = items.sumOf { it.subtotal }
-            )
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = CartUiState()
-        )
+    var orderType by mutableStateOf(OrderType.PICKUP)
+        private set
 
-    fun addToCart(cartItem: CartItem) {
+    var deliveryAddress by mutableStateOf("")
+        private set
+
+
+    private var currentCart: Cart? = null
+
+
+    private val _uiState = MutableStateFlow(CartUiState())
+    val uiState: StateFlow<CartUiState> = _uiState.asStateFlow()
+
+    init {
         viewModelScope.launch {
-            cartRepository.addToCart(cartItem)
+
+            val cart = cartRepository.getOrCreateCart(customerId,restaurantId)
+            currentCart = cart
+
+
+            cartRepository.getCartItems(cart.cartId)
+                .map { items ->
+                    CartUiState(
+                        items = items,
+                        totalAmount = items.sumOf { it.subtotal },
+                        canCheckout = items.isNotEmpty()
+                    )
+                }
+                .collect { state ->
+                    _uiState.value = state
+                }
         }
     }
 
-    fun updateQuantity(cartItem: CartItem, newQuantity: Int) {
-        if (newQuantity <= 0) {
-            removeFromCart(cartItem)
-        } else {
-            viewModelScope.launch {
-                val updatedItem = cartItem.copy(
-                    quantity = newQuantity,
-                    subtotal = cartItem.unitPrice * newQuantity
+    fun addItem(menuItem: MenuItem) {
+        val cart = currentCart ?: return
+        viewModelScope.launch {
+            val existing = uiState.value.items
+                .find { it.menuItemId == menuItem.menuItemId }
+
+            if (existing != null) {
+                cartRepository.updateCartItem(
+                    existing.copy(quantity = existing.quantity + 1)
                 )
-                cartRepository.updateCartItem(updatedItem)
+            } else {
+                cartRepository.addToCart(
+                    CartItem(
+                        cartItemId = UUID.randomUUID().toString(),
+                        cartId = cart.cartId,
+                        menuItemId = menuItem.menuItemId,
+                        name = menuItem.name,
+                        unitPrice = menuItem.price,
+                        quantity = 1
+                    )
+                )
+            }
+        }
+    }
+
+    fun incrementQuantity(cartItem: CartItem) {
+        viewModelScope.launch {
+            cartRepository.updateCartItem(
+                cartItem.copy(quantity = cartItem.quantity + 1)
+            )
+        }
+    }
+
+    fun decrementQuantity(cartItem: CartItem) {
+        viewModelScope.launch {
+            if (cartItem.quantity <= 1) {
+                cartRepository.removeFromCart(cartItem)
+            } else {
+                cartRepository.updateCartItem(
+                    cartItem.copy(quantity = cartItem.quantity - 1)
+                )
             }
         }
     }
@@ -57,106 +108,6 @@ class CartViewModel(
         viewModelScope.launch {
             cartRepository.removeFromCart(cartItem)
         }
-    }
-
-    fun clearCart() {
-        viewModelScope.launch {
-            cartRepository.clearCart(customerId)
-        }
-    }
-}
-
-class CartViewModelFactory(
-    private val cartRepository: CartRepository,
-    private val customerId: String
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(CartViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return CartViewModel(cartRepository, customerId) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
-}
-
-package com.example.menulive.viewmodel.customer.restaurant
-
-import androidx.compose.runtime.*
-import androidx.lifecycle.ViewModel
-import com.example.menulive.data.model.Cart
-import com.example.menulive.data.model.CartItem
-import com.example.menulive.data.model.MenuItem
-import com.example.menulive.data.model.Order
-import com.example.menulive.data.model.OrderItem
-import com.example.menulive.data.model.OrderStatus
-import com.example.menulive.data.model.OrderType
-import com.example.menulive.data.repository.local.OrderData
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-class CartViewModel : ViewModel() {
-
-    var cart by mutableStateOf(Cart(cartId = 1, customerId = 1))
-        private set
-
-    var orderType by mutableStateOf(OrderType.PICKUP)
-        private set
-
-    var deliveryAddress by mutableStateOf("Kampala Road, Nakasero")
-        private set
-
-    val cartTotal:Double get() = cart.items.sumOf { it.subtotal }
-
-    val canCheckout: Boolean get() = cart.items.isNotEmpty()
-
-    fun addItem(menuItem: MenuItem) {
-        val currentItems = cart.items.toMutableList()
-        val existingIndex = currentItems.indexOfFirst { it.menuItemId == menuItem.menuItemId }
-
-        if (existingIndex != -1) {
-            val item = currentItems[existingIndex]
-            currentItems[existingIndex] = item.copy(quantity = item.quantity + 1)
-        } else {
-            currentItems.add(
-                CartItem(
-                    cartItemId = System.currentTimeMillis().toInt(),
-                    menuItemId = menuItem.menuItemId,
-                    restaurantId = menuItem.restaurantId,
-                    name = menuItem.name,
-                    unitPrice = menuItem.price,
-                    quantity = 1,
-                    addedAt = currentTime()
-
-                )
-            )
-        }
-
-        cart = cart.copy(items = currentItems)
-    }
-
-    fun incrementQuantity(cartItemId: Int) {
-        val currentItems = cart.items.toMutableList()
-        val index = currentItems.indexOfFirst { it.cartItemId == cartItemId }
-        if (index != -1) {
-            currentItems[index] = currentItems[index].copy(quantity = currentItems[index].quantity + 1)
-            cart = cart.copy(items = currentItems)
-        }
-    }
-
-    fun decrementQuantity(cartItemId: Int) {
-        val currentItems = cart.items.toMutableList()
-        val index = currentItems.indexOfFirst { it.cartItemId == cartItemId }
-        if (index != -1 && currentItems[index].quantity > 1) {
-            currentItems[index] = currentItems[index].copy(quantity = currentItems[index].quantity - 1)
-            cart = cart.copy(items = currentItems)
-        }
-    }
-
-    fun removeItem(cartItemId: Int) {
-        val currentItems = cart.items.toMutableList()
-        currentItems.removeAll { it.cartItemId == cartItemId }
-        cart = cart.copy(items = currentItems)
     }
 
     fun updateOrderType(type: OrderType) {
@@ -168,32 +119,51 @@ class CartViewModel : ViewModel() {
     }
 
     fun placeOrder() {
-        if (!canCheckout) return
-        val orderitems=mutableListOf<OrderItem>()
-        for(item in cart.items){
-            val newOrderItem= item.cartItemToOrderItem()
-            orderitems.add(newOrderItem)
+        val cart = currentCart ?: return
+        val currentItems = uiState.value.items
+        if (currentItems.isEmpty()) return
 
+        viewModelScope.launch {
+            val orderId = UUID.randomUUID().toString()
+
+            val order = Order(
+                orderId = orderId,
+                restaurantId = cart.restaurantId,
+                customerId = customerId,
+                orderStatus = OrderStatus.PENDING,
+                orderType = orderType,
+                placedAt = Date(),
+                statusHistory = listOf(StatusUpdate(OrderStatus.PENDING, Date()))
+            )
+
+            val orderItems = currentItems.map { cartItem ->
+                OrderItem(
+                    orderItemId = UUID.randomUUID().toString(),
+                    orderId = orderId,
+                    menuItemId = cartItem.menuItemId,
+                    name = cartItem.name,
+                    unitPrice = cartItem.unitPrice,
+                    quantity = cartItem.quantity
+                )
+            }
+
+            orderRepository.placeOrder(order, orderItems)
+            cartRepository.clearCart(cart.cartId)
         }
-        val newOrder = Order(
-            orderId = System.currentTimeMillis().toInt(),
-            restaurantId = cart.items.first().restaurantId,
-            customerId = cart.customerId,
-            orderStatus = OrderStatus.PENDING,
-            orderType = orderType,
-            items = orderitems,
-            placedAt = currentTime()
-
-        )
-
-        OrderData.orders.add(0, newOrder)
-        cart = cart.copy(items = emptyList())
-
     }
-    private fun currentTime(): String {
-        return SimpleDateFormat(
-            "MMM dd, yyyy h:mm a",
-            Locale.getDefault()
-        ).format(Date())
+}
+
+class CartViewModelFactory(
+    private val cartRepository: CartRepository,
+    private val orderRepository: OrderRepository,
+    private val restaurantId: String,
+    private val customerId: String
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(CartViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return CartViewModel(cartRepository, orderRepository,restaurantId, customerId   ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

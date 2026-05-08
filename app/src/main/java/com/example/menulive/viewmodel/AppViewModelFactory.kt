@@ -12,7 +12,7 @@ import com.example.menulive.viewmodel.customer.cart.CartViewModel
 import com.example.menulive.viewmodel.customer.home.HomeViewModel
 import com.example.menulive.viewmodel.customer.home.MenuItemViewModel
 import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
-import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
+import com.example.menulive.viewmodel.customer.orders.OrderViewModel
 import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
 
@@ -42,9 +42,11 @@ class AppViewModelFactory(
             )
             modelClass.isAssignableFrom(CartViewModel::class.java) -> CartViewModel(
                 cartRepository = cartRepo,
+                orderRepository = orderRepo,
+                restaurantId = requireId(restaurantId, "restaurantId"),
                 customerId = requireId(customerId, "customerId")
             )
-            modelClass.isAssignableFrom(OrderHistoryViewModel::class.java) -> OrderHistoryViewModel(
+            modelClass.isAssignableFrom(OrderViewModel::class.java) -> OrderViewModel(
                 customerId = requireId(customerId, "customerId"),
                 orderRepository = orderRepo,
                 restaurantRepository = restaurantRepo

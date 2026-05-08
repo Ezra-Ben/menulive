@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.menulive.data.AppContainer
 import com.example.menulive.navigation.AppNavGraph
 import com.example.menulive.ui.components.auth.AppScreen
 import com.example.menulive.ui.components.auth.CreateAccountScreen
@@ -61,10 +62,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
-                    AppNavGraph(navController = navController, innerPadding = innerPadding)
+                    AppNavGraph(navController = navController, innerPadding = innerPadding,appContainer = AppContainer)
 
                 }
-            }S
+            }
         }
     }
 }

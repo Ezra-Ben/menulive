@@ -1,30 +1,40 @@
 package com.example.menulive.ui.customer
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.data.model.Order
-import com.example.menulive.data.repository.local.OrderData
+import com.example.menulive.data.model.OrderItem
+import com.example.menulive.ui.components.orders.SharedOrderCard
+import com.example.menulive.viewmodel.customer.orders.OrderViewModel
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.menulive.data.model.OrderStatus
+import com.example.menulive.data.model.OrderType
 import com.example.menulive.ui.theme.MenuLiveTheme
-import com.example.menulive.ui.utils.statusColor
-import com.example.menulive.ui.utils.statusText
-import com.example.menulive.viewmodel.customer.order.OrderViewModel
-
+import java.util.Date
 
 @Composable
 fun OrderHistoryScreen(
-    viewModel: OrderViewModel = viewModel(),
-    onOrderClick: (Int) -> Unit
+    viewModel: OrderViewModel,
+    onOrderClick: (String) -> Unit
 ) {
+    val uiState by viewModel.historyUiState.collectAsState()
 
     OrderHistoryContent(
-        orders = viewModel.orders,
+        orders = uiState.orders,
+        getRestaurantName = { restaurantId ->
+            uiState.restaurantsById[restaurantId]?.name ?: "Unknown Restaurant"
+        },
+        getItems = { orderId ->
+            uiState.itemsByOrderId[orderId] ?: emptyList()
+        },
+        getTotal = { orderId ->
+            uiState.totalByOrderId[orderId] ?: 0.0
+        },
         onOrderClick = { orderId ->
             viewModel.selectOrder(orderId)
             onOrderClick(orderId)
@@ -32,11 +42,13 @@ fun OrderHistoryScreen(
     )
 }
 
-
 @Composable
 fun OrderHistoryContent(
     orders: List<Order>,
-    onOrderClick: (Int) -> Unit
+    getRestaurantName: (String) -> String,
+    getItems: (String) -> List<OrderItem>,
+    getTotal: (String) -> Double,
+    onOrderClick: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -50,12 +62,27 @@ fun OrderHistoryContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        if (orders.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Text(
+                    text = "No orders yet",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                )
+            }
+            return
+        }
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(orders) { order ->
-                OrderHistoryCard(
+                SharedOrderCard(
                     order = order,
+                    items = getItems(order.orderId),
+                    total = getTotal(order.orderId),
+                    title = getRestaurantName(order.restaurantId),
                     onClick = { onOrderClick(order.orderId) }
                 )
             }
@@ -63,73 +90,80 @@ fun OrderHistoryContent(
     }
 }
 
-
+@Preview(showBackground = true)
 @Composable
-fun OrderHistoryCard(
-    order: Order,
-    onClick: () -> Unit
-) {
-    val itemTeaser = order.items
-        .take(2)
-        .joinToString(", ") { it.name }
-        .let { if (order.items.size > 2) "$it..." else it }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Restaurant #${order.restaurantId}",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = statusText(order.orderStatus),
-                    color = statusColor(order.orderStatus, MaterialTheme.colorScheme)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = itemTeaser)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = order.placedAt)
-                Text(text = "Order #${order.orderId}")
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                thickness = DividerDefaults.Thickness
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Total")
-                Text("UGX ${order.total}")
-            }
-        }
+fun OrderHistoryEmptyPreview() {
+    MenuLiveTheme {
+        OrderHistoryContent(
+            orders = emptyList(),
+            getRestaurantName = { "Unknown Restaurant" },
+            getItems = { emptyList() },
+            getTotal = { 0.0 },
+            onOrderClick = {}
+        )
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
-fun OrderHistoryScreenPreview() {
-    MenuLiveTheme {
+fun OrderHistoryPreview() {
+    val sampleOrders = listOf(
+        Order(
+            orderId = "ord_1",
+            restaurantId = "rest_1",
+            customerId = "user_1",
+            orderStatus = OrderStatus.PREPARING,
+            orderType = OrderType.DELIVERY,
+            placedAt = Date()
+        ),
+        Order(
+            orderId = "ord_2",
+            restaurantId = "rest_2",
+            customerId = "user_1",
+            orderStatus = OrderStatus.COMPLETED,
+            orderType = OrderType.PICKUP,
+            placedAt = Date()
+        )
+    )
 
+    val sampleItems = listOf(
+        OrderItem(
+            orderItemId = "item_1",
+            orderId = "ord_1",
+            menuItemId = "menu_1",
+            name = "Rolex",
+            unitPrice = 5000.0,
+            quantity = 2
+        ),
+        OrderItem(
+            orderItemId = "item_2",
+            orderId = "ord_1",
+            menuItemId = "menu_2",
+            name = "Chips",
+            unitPrice = 8000.0,
+            quantity = 1
+        ),OrderItem(
+            orderItemId = "item_3",
+            orderId = "ord_1",
+            menuItemId = "menu_3",
+            name = "ketchup",
+            unitPrice = 8000.0,
+            quantity = 1
+        )
+    )
+
+    MenuLiveTheme {
         OrderHistoryContent(
-            orders = OrderData.orders,
+            orders = sampleOrders,
+            getRestaurantName = { restaurantId ->
+                if (restaurantId == "rest_1") "Cafe Javas" else "KFC"
+            },
+            getItems = { orderId ->
+                if (orderId == "ord_1") sampleItems else emptyList()
+            },
+            getTotal = { orderId ->
+                if (orderId == "ord_1") 18000.0 else 0.0
+            },
             onOrderClick = {}
         )
     }
