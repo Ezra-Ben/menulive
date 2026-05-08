@@ -15,6 +15,7 @@ import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
 import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
 import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
+import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 
 class AppViewModelFactory(
     private val menuRepo: MenuRepository,
@@ -29,31 +30,55 @@ class AppViewModelFactory(
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
-            modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(userRepo)
-            modelClass.isAssignableFrom(HomeViewModel::class.java) -> HomeViewModel(
-                restaurantRepository = restaurantRepo,
-                menuRepository = menuRepo
-            )
-            modelClass.isAssignableFrom(MenuItemViewModel::class.java) -> MenuItemViewModel(menuRepo)
-            modelClass.isAssignableFrom(SearchViewModel::class.java) -> SearchViewModel(menuRepo, restaurantRepo)
-            modelClass.isAssignableFrom(ProfileViewModel::class.java) -> ProfileViewModel(
-                userRepository = userRepo,
-                userId = customerId ?: "user_1"
-            )
-            modelClass.isAssignableFrom(CartViewModel::class.java) -> CartViewModel(
-                cartRepository = cartRepo,
-                customerId = requireId(customerId, "customerId")
-            )
-            modelClass.isAssignableFrom(OrderHistoryViewModel::class.java) -> OrderHistoryViewModel(
-                customerId = requireId(customerId, "customerId"),
-                orderRepository = orderRepo,
-                restaurantRepository = restaurantRepo
-            )
-            modelClass.isAssignableFrom(RestaurantViewModel::class.java) -> RestaurantViewModel(
-                restaurantId = requireId(restaurantId, "restaurantId"),
-                restaurantRepository = restaurantRepo,
-                menuRepository = menuRepo
-            )
+
+            modelClass.isAssignableFrom(AuthViewModel::class.java) ->
+                AuthViewModel(userRepo)
+
+            modelClass.isAssignableFrom(HomeViewModel::class.java) ->
+                HomeViewModel(
+                    restaurantRepository = restaurantRepo,
+                    menuRepository = menuRepo
+                )
+
+            modelClass.isAssignableFrom(MenuItemViewModel::class.java) ->
+                MenuItemViewModel(menuRepo)
+
+            modelClass.isAssignableFrom(SearchViewModel::class.java) ->
+                SearchViewModel(menuRepo, restaurantRepo)
+
+            modelClass.isAssignableFrom(ProfileViewModel::class.java) ->
+                ProfileViewModel(
+                    userRepository = userRepo,
+                    userId = customerId ?: "user_1"
+                )
+
+            modelClass.isAssignableFrom(CartViewModel::class.java) ->
+                CartViewModel(
+                    cartRepository = cartRepo,
+                    customerId = requireId(customerId, "customerId")
+                )
+
+            modelClass.isAssignableFrom(OrderHistoryViewModel::class.java) ->
+                OrderHistoryViewModel(
+                    customerId = requireId(customerId, "customerId"),
+                    orderRepository = orderRepo,
+                    restaurantRepository = restaurantRepo
+                )
+
+            modelClass.isAssignableFrom(RestaurantViewModel::class.java) ->
+                RestaurantViewModel(
+                    restaurantId = requireId(restaurantId, "restaurantId"),
+                    restaurantRepository = restaurantRepo,
+                    menuRepository = menuRepo
+                )
+
+            //(Vendor Dashboard)
+            modelClass.isAssignableFrom(VendorDashboardViewModel::class.java) ->
+                VendorDashboardViewModel(
+                    orderRepository = orderRepo,
+                    menuRepository = menuRepo
+                )
+
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         } as T
     }
