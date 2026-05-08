@@ -106,6 +106,7 @@ class MainActivity : ComponentActivity() {
                                 onMenuItemClick = { menuItemId ->
                                     navController.navigate("menu_item/$menuItemId")
                                 }
+
                             )
                         }
 
@@ -137,7 +138,8 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navController.popBackStack() },
                                 onMenuItemClick = { itemId ->
                                     navController.navigate("menu_item/$itemId")
-                                }
+                                },
+                                onCartClick     = { navController.navigate("cart/$restaurantId") }
                             )
                         }
 
