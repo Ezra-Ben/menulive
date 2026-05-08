@@ -1,5 +1,6 @@
 package com.example.menulive.ui.customer
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,14 +21,18 @@ import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun SearchScreen(
-    viewModel: SearchViewModel
+    viewModel: SearchViewModel,
+    onRestaurantClick: (String) -> Unit,
+    onMenuItemClick: (String) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     SearchContent(
         uiState = uiState,
         onSearchChange = { viewModel.onSearchTextChange(it) },
-        getRestaurantName = { viewModel.getRestaurantName(it) }
+        getRestaurantName = { viewModel.getRestaurantName(it) },
+        onRestaurantClick = onRestaurantClick,
+        onMenuItemClick = onMenuItemClick
     )
 }
 
@@ -35,7 +40,9 @@ fun SearchScreen(
 fun SearchContent(
     uiState: SearchUiState,
     onSearchChange: (String) -> Unit,
-    getRestaurantName: (String) -> String
+    getRestaurantName: (String) -> String,
+    onRestaurantClick: (String) -> Unit,
+    onMenuItemClick: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -100,7 +107,9 @@ fun SearchContent(
                 items(uiState.results) { result ->
                     SearchResultItem(
                         result = result,
-                        getRestaurantName = getRestaurantName
+                        getRestaurantName = getRestaurantName,
+                        onRestaurantClick = onRestaurantClick,
+                        onMenuItemClick = onMenuItemClick
                     )
                 }
             }
@@ -111,10 +120,23 @@ fun SearchContent(
 @Composable
 fun SearchResultItem(
     result: SearchResult,
-    getRestaurantName: (String) -> String
+    getRestaurantName: (String) -> String,
+    onRestaurantClick: (String) -> Unit,
+    onMenuItemClick: (String) -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable{
+                when (result) {
+                is SearchResult.RestaurantResult ->
+                    onRestaurantClick(result.restaurant.restaurantId)
+                is SearchResult.MenuItemResult ->
+                    onMenuItemClick(result.menuItem.menuItemId)
+            }
+
+            },
+
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -136,7 +158,7 @@ fun SearchResultItem(
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        // ✅ String ID, looks up name from results
+
                         getRestaurantName(result.menuItem.restaurantId),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -162,7 +184,9 @@ fun SearchScreenPreview() {
         SearchContent(
             uiState = sampleState,
             onSearchChange = {},
-            getRestaurantName = { "Cafe Javas" }
+            getRestaurantName = { "Cafe Javas" },
+            onRestaurantClick = {},
+            onMenuItemClick = {}
         )
     }
 }

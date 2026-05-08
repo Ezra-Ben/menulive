@@ -23,6 +23,7 @@ import com.example.menulive.ui.customer.ProfileScreen
 import com.example.menulive.ui.customer.SearchScreen
 import com.example.menulive.ui.customer.components.home.screens.MenuItemScreen
 import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
+import com.example.menulive.ui.customer.components.orders.OrderDetailsScreen
 import com.example.menulive.ui.customer.components.restaurant.screens.CartScreen
 import com.example.menulive.viewmodel.customer.cart.CartViewModel
 import com.example.menulive.viewmodel.customer.cart.CartViewModelFactory
@@ -109,7 +110,15 @@ fun AppNavGraph(
         }
 
         composable(Screen.Search.route) {
-            SearchScreen(viewModel = searchViewModel)
+            SearchScreen(
+                viewModel = searchViewModel,
+                onRestaurantClick = { restaurantId ->
+                    navController.navigate("restaurant/$restaurantId")
+                },
+                onMenuItemClick = { menuItemId ->
+                    navController.navigate("menu_item/$menuItemId")
+                }
+            )
         }
 
         composable(Screen.Orders.route) {
@@ -118,6 +127,16 @@ fun AppNavGraph(
                 onOrderClick = { orderId ->
                     navController.navigate("order_detail/$orderId")
                 }
+            )
+        }
+
+        composable(
+            route = "order_detail/{orderId}",
+            arguments = listOf(navArgument("orderId") { type = NavType.StringType })
+        ) {
+            OrderDetailsScreen(
+                viewModel = orderViewModel,
+                onBackClick = { navController.popBackStack() }
             )
         }
 
