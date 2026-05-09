@@ -8,31 +8,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.menulive.ui.components.navigation.util.NavDestination
 
 @Composable
-fun BottomNavigationBar(navController: NavController) {
+fun BottomNavigationBar(
+    navController: NavController,
+    items: List<NavDestination>
+) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     NavigationBar {
-        navItems.forEach { screen ->
+        items.forEach { screen ->
             NavigationBarItem(
-                icon = { Icon(imageVector = screen.icon, contentDescription = screen.label) },
-                label = { Text(text = screen.label) },
+                icon = { screen.icon?.let { Icon(imageVector = it, contentDescription = screen.label) } },
+                label = { screen.label?.let { Text(text = it) } },
                 selected = currentRoute == screen.route,
                 onClick = {
                     navController.navigate(screen.route) {
-                        // Pop up to the start destination of the graph to
-                        // avoid building up a large stack of destinations
-                        // on the back stack as users select items
                         navController.graph.startDestinationRoute?.let { route ->
                             popUpTo(route) {
                                 saveState = true
                              }
                         }
-                        // Avoid multiple copies of the same destination when
-                        // Reselecting the same item
-                        launchSingleTop = true// Restore state when reselecting a previously selected
+                        launchSingleTop = true
                         restoreState = true
                     }
                 }

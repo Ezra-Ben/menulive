@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.devtools.ksp)
+    alias(libs.plugins.google.maps.secrets)
 }
 
 android {
@@ -42,6 +43,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -64,6 +66,14 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation("io.coil-kt:coil-compose:2.6.0")
+
+    // Google Maps
+    implementation(libs.google.maps)
+    implementation(libs.maps.compose)
+    implementation(libs.google.places)
+    implementation(libs.play.services.location)
+    implementation(libs.accompanist.permissions)
 
     // Room Database
     implementation(libs.androidx.room.runtime)

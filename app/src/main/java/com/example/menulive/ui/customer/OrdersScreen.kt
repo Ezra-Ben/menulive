@@ -19,9 +19,13 @@ import java.util.Date
 
 @Composable
 fun OrderHistoryScreen(
+    customerId: String
     viewModel: OrderViewModel,
     onOrderClick: (String) -> Unit
 ) {
+    val appFactory = rememberAppViewModelFactory(userId = customerId)
+    val viewModel: OrderHistoryViewModel = viewModel(factory = appFactory)
+    val uiState by viewModel.uiState.collectAsState()
     val uiState by viewModel.historyUiState.collectAsState()
 
     OrderHistoryContent(
@@ -94,6 +98,7 @@ fun OrderHistoryContent(
 @Composable
 fun OrderHistoryEmptyPreview() {
     MenuLiveTheme {
+        OrderHistoryScreen(customerId = "user_1")
         OrderHistoryContent(
             orders = emptyList(),
             getRestaurantName = { "Unknown Restaurant" },

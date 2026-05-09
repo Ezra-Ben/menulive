@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
         AvailabilityUpdate::class,
         Category::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -36,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun restaurantDao(): RestaurantDao
     abstract fun menuItemDao(): MenuItemDao
     abstract fun categoryDao(): CategoryDao
+    abstract fun cartItemDao(): CartItemDao
     abstract fun orderDao(): OrderDao
 
     abstract fun cartDao(): CartDao
