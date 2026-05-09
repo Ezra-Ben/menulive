@@ -1,4 +1,4 @@
-package com.example.menulive.ui.vendor.components
+package com.example.menulive.ui.vendor.components.dashboard
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*

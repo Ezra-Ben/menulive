@@ -3,6 +3,7 @@ package com.example.menulive.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.menulive.data.repository.CartRepository
+import com.example.menulive.data.repository.LocationRepository
 import com.example.menulive.data.repository.MenuRepository
 import com.example.menulive.data.repository.OrderRepository
 import com.example.menulive.data.repository.RestaurantRepository
@@ -13,8 +14,9 @@ import com.example.menulive.viewmodel.customer.home.HomeViewModel
 import com.example.menulive.viewmodel.customer.home.MenuItemViewModel
 import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
 import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
-import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
+import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
+import com.example.menulive.viewmodel.location.LocationViewModel
 import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 
 class AppViewModelFactory(
@@ -23,8 +25,9 @@ class AppViewModelFactory(
     private val orderRepo: OrderRepository,
     private val restaurantRepo: RestaurantRepository,
     private val cartRepo: CartRepository,
-    private val customerId: String? = null,
-    private val restaurantId: String? = null
+    private val userId: String? = null,
+    private val restaurantId: String? = null,
+    private val locationRepo: LocationRepository
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -49,18 +52,18 @@ class AppViewModelFactory(
             modelClass.isAssignableFrom(ProfileViewModel::class.java) ->
                 ProfileViewModel(
                     userRepository = userRepo,
-                    userId = customerId ?: "user_1"
+                    userId = userId ?: "user_1"
                 )
 
             modelClass.isAssignableFrom(CartViewModel::class.java) ->
                 CartViewModel(
                     cartRepository = cartRepo,
-                    customerId = requireId(customerId, "customerId")
+                    customerId = requireId(userId, "customerId")
                 )
 
             modelClass.isAssignableFrom(OrderHistoryViewModel::class.java) ->
                 OrderHistoryViewModel(
-                    customerId = requireId(customerId, "customerId"),
+                    customerId = requireId(userId, "customerId"),
                     orderRepository = orderRepo,
                     restaurantRepository = restaurantRepo
                 )
@@ -72,12 +75,18 @@ class AppViewModelFactory(
                     menuRepository = menuRepo
                 )
 
-            //(Vendor Dashboard)
             modelClass.isAssignableFrom(VendorDashboardViewModel::class.java) ->
                 VendorDashboardViewModel(
                     orderRepository = orderRepo,
                     menuRepository = menuRepo
                 )
+
+            modelClass.isAssignableFrom(LocationViewModel::class.java) ->
+                LocationViewModel(
+                    locationRepository = locationRepo,
+                    userRepository = userRepo
+                )
+
 
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         } as T

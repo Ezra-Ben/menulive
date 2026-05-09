@@ -30,9 +30,9 @@ import com.example.menulive.ui.theme.MenuLiveTheme
 
 @Composable
 fun OrderHistoryScreen(
-    userId: String = "user_1"
+    customerId: String
 ) {
-    val appFactory = rememberAppViewModelFactory(customerId = userId)
+    val appFactory = rememberAppViewModelFactory(userId = customerId)
     val viewModel: OrderHistoryViewModel = viewModel(factory = appFactory)
     val uiState by viewModel.uiState.collectAsState()
 
@@ -128,6 +128,6 @@ fun OrderHistoryScreen(
 @Composable
 fun OrderHistoryScreenPreview() {
     MenuLiveTheme {
-        OrderHistoryScreen()
+        OrderHistoryScreen(customerId = "user_1")
     }
 }

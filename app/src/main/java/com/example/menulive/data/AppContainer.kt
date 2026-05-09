@@ -1,6 +1,7 @@
 package com.example.menulive.data
 
 import android.content.Context
+import com.example.menulive.BuildConfig
 import com.example.menulive.data.local.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +12,7 @@ import com.example.menulive.data.repository.OrderRepository
 import com.example.menulive.data.repository.RestaurantRepository
 import com.example.menulive.data.repository.UserRepository
 import com.example.menulive.data.repository.UpdateRepository
+import com.example.menulive.data.repository.LocationRepository
 
 
 object AppContainer {
@@ -29,6 +31,8 @@ object AppContainer {
     private var orderRepository: OrderRepository? = null
     @Volatile
     private var updateRepository: UpdateRepository? = null
+    @Volatile
+    private var locationRepository: LocationRepository? = null
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -88,6 +92,15 @@ object AppContainer {
             updateRepository ?: UpdateRepository(getDatabase(context).availabilityUpdateDao()).also {
                 updateRepository = it
             }
+        }
+    }
+
+    fun getLocationRepository(context: Context): LocationRepository {
+        return locationRepository ?: synchronized(this) {
+            locationRepository ?: LocationRepository(
+                context = context.applicationContext,
+                apiKey = BuildConfig.MAPS_API_KEY
+            ).also { locationRepository = it }
         }
     }
 }

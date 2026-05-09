@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.R
-import com.example.menulive.ui.vendor.components.DashboardCard
+import com.example.menulive.ui.vendor.components.dashboard.DashboardCard
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
 import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 
