@@ -7,12 +7,8 @@ import com.example.menulive.data.repository.RestaurantRepository
 import com.example.menulive.data.model.Category
 import com.example.menulive.data.model.MenuItem
 import com.example.menulive.data.model.Restaurant
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val categories: List<Category> = emptyList(),
@@ -33,6 +29,16 @@ class HomeViewModel(
     private val _selectedNavigationItem = MutableStateFlow(0)
 
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    init {
+        // Start syncing discovery data that is visible on the Home Screen
+        viewModelScope.launch {
+            restaurantRepository.syncCategories().collect()
+        }
+        viewModelScope.launch {
+            restaurantRepository.syncRestaurants().collect()
+        }
+    }
 
     val uiState: StateFlow<HomeUiState> = combine(
         combine(

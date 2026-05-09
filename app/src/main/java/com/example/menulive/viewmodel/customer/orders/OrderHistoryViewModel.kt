@@ -7,14 +7,13 @@ import com.example.menulive.data.model.Order
 import com.example.menulive.data.model.Restaurant
 import com.example.menulive.data.repository.OrderRepository
 import com.example.menulive.data.repository.RestaurantRepository
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 data class OrderHistoryUiState(
     val orders: List<Order> = emptyList(),
-    val restaurantsById: Map<String, Restaurant> = emptyMap()
+    val restaurantsById: Map<String, Restaurant> = emptyMap(),
+    val isLoading: Boolean = false
 )
 
 class OrderHistoryViewModel(
@@ -23,18 +22,31 @@ class OrderHistoryViewModel(
     private val restaurantRepository: RestaurantRepository
 ) : ViewModel() {
 
+    init {
+        // Start real-time sync for this customer's orders
+        viewModelScope.launch {
+            orderRepository.syncOrdersByUser(customerId).collect()
+        }
+        
+        // Ensure we have the latest restaurant info for display (names/logos)
+        viewModelScope.launch {
+            restaurantRepository.syncRestaurants().collect()
+        }
+    }
+
     val uiState: StateFlow<OrderHistoryUiState> = combine(
         orderRepository.getOrdersByUser(customerId),
         restaurantRepository.allRestaurants
     ) { orders, restaurants ->
         OrderHistoryUiState(
             orders = orders,
-            restaurantsById = restaurants.associateBy { it.restaurantId }
+            restaurantsById = restaurants.associateBy { it.restaurantId },
+            isLoading = false
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = OrderHistoryUiState()
+        initialValue = OrderHistoryUiState(isLoading = true)
     )
 }
 
@@ -51,4 +63,3 @@ class OrderHistoryViewModelFactory(
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
-
