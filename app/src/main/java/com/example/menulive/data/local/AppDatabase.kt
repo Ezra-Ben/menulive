@@ -36,7 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun restaurantDao(): RestaurantDao
     abstract fun menuItemDao(): MenuItemDao
     abstract fun categoryDao(): CategoryDao
-    abstract fun cartItemDao(): CartItemDao
+
     abstract fun orderDao(): OrderDao
 
     abstract fun cartDao(): CartDao

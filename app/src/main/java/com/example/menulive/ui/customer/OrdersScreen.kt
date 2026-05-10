@@ -6,26 +6,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.menulive.data.model.Order
 import com.example.menulive.data.model.OrderItem
-import com.example.menulive.ui.components.orders.SharedOrderCard
-import com.example.menulive.viewmodel.customer.orders.OrderViewModel
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.menulive.data.model.OrderStatus
 import com.example.menulive.data.model.OrderType
+import com.example.menulive.ui.components.orders.SharedOrderCard
 import com.example.menulive.ui.theme.MenuLiveTheme
+import com.example.menulive.viewmodel.customer.orders.OrderViewModel
 import java.util.Date
 
 @Composable
 fun OrderHistoryScreen(
-    customerId: String
     viewModel: OrderViewModel,
     onOrderClick: (String) -> Unit
 ) {
-    val appFactory = rememberAppViewModelFactory(userId = customerId)
-    val viewModel: OrderHistoryViewModel = viewModel(factory = appFactory)
-    val uiState by viewModel.uiState.collectAsState()
     val uiState by viewModel.historyUiState.collectAsState()
 
     OrderHistoryContent(
@@ -98,7 +94,6 @@ fun OrderHistoryContent(
 @Composable
 fun OrderHistoryEmptyPreview() {
     MenuLiveTheme {
-        OrderHistoryScreen(customerId = "user_1")
         OrderHistoryContent(
             orders = emptyList(),
             getRestaurantName = { "Unknown Restaurant" },
@@ -147,11 +142,12 @@ fun OrderHistoryPreview() {
             name = "Chips",
             unitPrice = 8000.0,
             quantity = 1
-        ),OrderItem(
+        ),
+        OrderItem(
             orderItemId = "item_3",
             orderId = "ord_1",
             menuItemId = "menu_3",
-            name = "ketchup",
+            name = "Ketchup",
             unitPrice = 8000.0,
             quantity = 1
         )

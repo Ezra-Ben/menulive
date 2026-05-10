@@ -1,268 +1,237 @@
 package com.example.menulive.ui.vendor
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.menulive.data.model.User
+import com.example.menulive.ui.vendor.components.profile.ProfileMenuItemData
+import com.example.menulive.viewmodel.rememberAppViewModelFactory
 import com.example.menulive.ui.theme.MenuLiveTheme
-import com.example.menulive.viewmodel.vendor.profile.RestaurantProfileViewModel
+import com.example.menulive.viewmodel.profile.ProfileViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RestaurantProfileScreen(
-    viewModel: RestaurantProfileViewModel
+fun ProfileScreen(
+    modifier: Modifier = Modifier,
+    vendorId: String,
+    onEditProfile: () -> Unit = {},
+    onSavedAddressesClick: () -> Unit = {},
+    onLogout: () -> Unit = {},
+    viewModel: ProfileViewModel = run {
+        val appFactory = rememberAppViewModelFactory(userId = vendorId)
+        viewModel(factory = appFactory)
+    }
 ) {
-    val restaurant by viewModel.restaurantState.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+    val menuItems = remember {
+        listOf(
+            ProfileMenuItemData("Edit Profile", Icons.Default.Person),
+            ProfileMenuItemData("Saved Addresses", Icons.Default.LocationOn),
+            ProfileMenuItemData("Notifications", Icons.Default.Notifications),
+            ProfileMenuItemData("Payment Methods", Icons.Default.CreditCard),
+            ProfileMenuItemData("Help & Support", Icons.AutoMirrored.Filled.Help)
+        )
+    }
 
-    if (restaurant == null) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+    // Using Box to layer the TopAppBar over the scrolling content
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            // contentPadding ensures the first item starts below the TopAppBar
+            contentPadding = PaddingValues(top = 64.dp, bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            CircularProgressIndicator()
-        }
-        return
-    }
+            // User Info Card
+            uiState.user?.let { user ->
+                item {
+                    UserInfoCard(user)
+                }
+            }
 
-    RestaurantProfileContent(
-        name = viewModel.name,
-        description = viewModel.description,
-        contactNumber = viewModel.contactNumber,
-        physicalAddress = viewModel.physicalAddress,
-        openingHours = viewModel.openingHours,
-        imageUrl = viewModel.imageUrl,
-        categories = viewModel.categories,
-        categoryInput = viewModel.categoryInput,
-        onCategoryInputChange = viewModel::onCategoryInputChange,
-        onAddCategory = viewModel::addCategory,
-        onRemoveCategory = viewModel::removeCategory,
-        hasChanges = viewModel.hasChanges,
-        onNameChange = viewModel::onNameChange,
-        onDescriptionChange = viewModel::onDescriptionChange,
-        onContactNumberChange = viewModel::onContactNumberChange,
-        onPhysicalAddressChange = viewModel::onPhysicalAddressChange,
-        onOpeningHoursChange = viewModel::onOpeningHoursChange,
-        onImageUrlChange = viewModel::onImageUrlChange,
-        onSave = viewModel::saveChanges,
-        onDiscard = viewModel::discardChanges
-    )
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun RestaurantProfileContent(
-    name: String,
-    description: String,
-    contactNumber: String,
-    physicalAddress: String,
-    openingHours: String,
-    imageUrl: String,
-    categories: List<String>,
-    categoryInput: String,
-    onCategoryInputChange: (String) -> Unit,
-    onAddCategory: () -> Unit,
-    onRemoveCategory: (String) -> Unit,
-    hasChanges: Boolean,
-    onNameChange: (String) -> Unit,
-    onDescriptionChange: (String) -> Unit,
-    onContactNumberChange: (String) -> Unit,
-    onPhysicalAddressChange: (String) -> Unit,
-    onOpeningHoursChange: (String) -> Unit,
-    onImageUrlChange: (String) -> Unit,
-    onSave: () -> Unit,
-    onDiscard: () -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Text("Restaurant Profile", style = MaterialTheme.typography.headlineSmall)
-        }
-
-        item {
-            ProfileTextField(
-                value = name,
-                onValueChange = onNameChange,
-                label = "Restaurant Name"
-            )
-        }
-
-        item {
-            ProfileTextField(
-                value = description,
-                onValueChange = onDescriptionChange,
-                label = "Description",
-                singleLine = false,
-                minLines = 3
-            )
-        }
-
-        item {
-            ProfileTextField(
-                value = contactNumber,
-                onValueChange = onContactNumberChange,
-                label = "Contact Number"
-            )
-        }
-
-        item {
-            ProfileTextField(
-                value = physicalAddress,
-                onValueChange = onPhysicalAddressChange,
-                label = "Physical Address"
-            )
-        }
-
-        item {
-            ProfileTextField(
-                value = openingHours,
-                onValueChange = onOpeningHoursChange,
-                label = "Opening Hours (e.g. 08:00 - 22:00)"
-            )
-        }
-
-        item {
-            ProfileTextField(
-                value = imageUrl,
-                onValueChange = onImageUrlChange,
-                label = "Image URL"
-            )
-        }
-
-        // ── Categories ───────────────────────────────
-        item {
-            Text("Categories", style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Type and add
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = categoryInput,
-                    onValueChange = onCategoryInputChange,
-                    label = { Text("Add category") },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    shape = RoundedCornerShape(8.dp)
+            // Menu List
+            itemsIndexed(menuItems) { _, menuItem ->
+                ProfileMenuItem(
+                    item = menuItem,
+                    trailingContent = if (menuItem.label == "Notifications") {
+                        {
+                            Switch(
+                                checked = uiState.isNotificationsEnabled,
+                                onCheckedChange = { viewModel.toggleNotifications() }
+                            )
+                        }
+                    } else null,
+                    onClick = {
+                        when (menuItem.label) {
+                            "Edit Profile" -> onEditProfile()
+                            "Saved Addresses" -> onSavedAddressesClick() // Linked
+                        }
+                    }
                 )
+            }
+
+            // Logout Button
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = onAddCategory,
-                    enabled = categoryInput.isNotBlank(),
-                    shape = RoundedCornerShape(8.dp)
+                    onClick = onLogout,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
                 ) {
-                    Text("Add")
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Logout", fontWeight = FontWeight.Bold)
                 }
             }
 
-
-            if (categories.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    categories.forEach { category ->
-                        InputChip(
-                            selected = false,
-                            onClick = { onRemoveCategory(category) },
-                            label = { Text(category) },
-                            trailingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Remove $category",
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            shape = RoundedCornerShape(50)
-                        )
-                    }
-                }
+            // Footer
+            item {
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = "MenuLive v1.0.0",
+                    color = Color.Gray,
+                    fontSize = 12.sp
+                )
             }
         }
 
+        // Fixed Header at the top
+        CenterAlignedTopAppBar(
+            title = { Text("Profile", fontWeight = FontWeight.Bold) },
+            // MainActivity's Scaffold already handles status bar padding
+            windowInsets = WindowInsets(0)
+        )
+    }
+}
 
-        if (hasChanges) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onDiscard,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text("Discard")
-                    }
-                    Button(
-                        onClick = onSave,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text("Save Changes")
-                    }
-                }
+@Composable
+fun UserInfoCard(user: User) {
+    val initials = user.fullName
+        .trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercaseChar().toString() }
+        .ifBlank { "U" }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Avatar
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = initials,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Info
+            Column {
+                Text(
+                    text = user.fullName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (user.email.isNotBlank()) user.email else user.phoneNumber,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray
+                )
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    singleLine: Boolean = true,
-    minLines: Int = 1
+fun ProfileMenuItem(
+    item: ProfileMenuItemData,
+    trailingContent: @Composable (() -> Unit)? = null,
+    onClick: () -> Unit = {}
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = singleLine,
-        minLines = minLines,
-        shape = RoundedCornerShape(8.dp)
-    )
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = item.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = item.label,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (trailingContent != null) {
+                trailingContent()
+            } else {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = Color.Gray
+                )
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun RestaurantProfilePreview() {
+fun ProfileScreenPreview() {
     MenuLiveTheme {
-        RestaurantProfileContent(
-            name = "Chicken Palace",
-            description = "The best grilled chicken in town.",
-            contactNumber = "+256 700 000 001",
-            physicalAddress = "Kampala Road, Nakasero",
-            openingHours = "08:00 - 22:00",
-            imageUrl = "",
-            categories = listOf("Fast Food", "Grills"),
-            categoryInput = "",
-            onCategoryInputChange = {},
-            onAddCategory = {},
-            onRemoveCategory = {},
-            hasChanges = true,
-            onNameChange = {},
-            onDescriptionChange = {},
-            onContactNumberChange = {},
-            onPhysicalAddressChange = {},
-            onOpeningHoursChange = {},
-            onImageUrlChange = {},
-            onSave = {},
-            onDiscard = {}
-        )
+        ProfileScreen(vendorId = "user_1")
     }
 }

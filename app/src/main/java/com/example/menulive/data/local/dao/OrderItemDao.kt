@@ -15,4 +15,11 @@ interface OrderItemDao {
 
     @Query("DELETE FROM order_items WHERE orderId = :orderId")
     suspend fun deleteOrderItems(orderId: String)
+
+    @Query("""
+    SELECT oi.* FROM order_items oi 
+    INNER JOIN orders o ON oi.orderId = o.orderId 
+    WHERE o.restaurantId = :restaurantId
+""")
+    fun getOrderItemsByRestaurant(restaurantId: String): Flow<List<OrderItem>>
 }

@@ -29,31 +29,29 @@ class VendorDashboardViewModel(
 
     val uiState: StateFlow<UiState> = combine(
         menuRepository.getMenuItemsByRestaurant(vendorId),
-        orderRepository.getOrdersByVendor(vendorId)
-    ) { menuItems, orders ->
+        orderRepository.getOrdersByRestaurant(vendorId),
+        orderRepository.getOrderItemsByRestaurant(vendorId)
+    ) { menuItems, orders ,orderItems->
 
         val today = Calendar.getInstance()
 
         val todayOrders = orders.count {
-            isSameDay(it.createdAt.time, today)
+            isSameDay(it.placedAt.time, today)
         }
 
-        val popular = orders
-            .flatMap { it.items }
+        val popular = orderItems
             .groupBy { it.menuItemId }
             .mapValues { entry ->
                 entry.value.sumOf { it.quantity }
             }
             .toList()
-            .sortedByDescending { it.second }
+            .sortedByDescending { (_, count) -> count }
             .take(3)
             .mapNotNull { (id, _) ->
                 menuItems.find { it.menuItemId == id }
             }
 
-        val lowStock = menuItems.filter {
-            it.quantityRemaining <= 5
-        }
+        val lowStock = menuItems.filter { it.quantityRemaining <= 5 }
 
         UiState(
             todayOrdersCount = todayOrders,

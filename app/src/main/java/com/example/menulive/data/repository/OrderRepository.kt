@@ -77,4 +77,8 @@ class OrderRepository(
     fun getOrdersByRestaurant(restaurantId: String): Flow<List<Order>> {
         return orderDao.getOrdersByRestaurant(restaurantId)
     }
+
+    fun getOrderItemsByRestaurant(restaurantId: String): Flow<List<OrderItem>> {
+        return orderItemDao.getOrderItemsByRestaurant(restaurantId)
+    }
 }

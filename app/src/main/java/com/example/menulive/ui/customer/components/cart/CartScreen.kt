@@ -1,4 +1,4 @@
-package com.example.menulive.ui.customer.components.restaurant.screens
+package com.example.menulive.ui.customer.components.cart
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.data.model.CartItem
 import com.example.menulive.data.model.OrderType
 import com.example.menulive.ui.theme.MenuLiveTheme
@@ -27,22 +26,24 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 fun CartScreen(
     viewModel: CartViewModel,
-    onOrderPlaced: () -> Unit
+    onOrderPlaced: () -> Unit,
+    onChangeAddress: () -> Unit
 ) {
 
     val uiState by viewModel.uiState.collectAsState()
+    val savedAddress by viewModel.savedAddress.collectAsState()
 
     CartScreenContent(
         cartItems = uiState.items,
         orderType = viewModel.orderType,
-        deliveryAddress = viewModel.deliveryAddress,
+        deliveryAddress = savedAddress,
         total = uiState.totalAmount,
         canCheckout = uiState.canCheckout,
         onIncrement = { viewModel.incrementQuantity(it) },
         onDecrement = { viewModel.decrementQuantity(it) },
         onRemove = { viewModel.removeFromCart(it) },
         onOrderTypeChange = { viewModel.updateOrderType(it) },
-        onAddressChange = { viewModel.updateAddress(it) },
+        onAddressChange = onChangeAddress,
         onPlaceOrder = {
             viewModel.placeOrder()
             onOrderPlaced()
@@ -61,7 +62,7 @@ fun CartScreenContent(
     onDecrement: (CartItem) -> Unit,
     onRemove: (CartItem) -> Unit,
     onOrderTypeChange: (OrderType) -> Unit,
-    onAddressChange: (String) -> Unit,
+    onAddressChange: () -> Unit,
     onPlaceOrder: () -> Unit
 ) {
     Column(
@@ -138,14 +139,25 @@ fun CartScreenContent(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            OutlinedTextField(
-                value = deliveryAddress,
-                onValueChange = onAddressChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Delivery Address") },
-                shape = RoundedCornerShape(12.dp),
-                singleLine = true
-            )
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = deliveryAddress.ifEmpty { "No address saved" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onAddressChange) {
+                        Text("Change")
+                    }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))

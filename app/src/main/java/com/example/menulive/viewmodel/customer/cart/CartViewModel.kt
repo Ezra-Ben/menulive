@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.*
 import com.example.menulive.data.repository.CartRepository
 import com.example.menulive.data.repository.OrderRepository
+import com.example.menulive.data.repository.UserRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -21,6 +22,7 @@ data class CartUiState(
 class CartViewModel(
     private val cartRepository: CartRepository,
     private val orderRepository: OrderRepository,
+    private val userRepository: UserRepository,
     private val restaurantId: String,
     private val customerId: String
 ) : ViewModel() {
@@ -37,6 +39,9 @@ class CartViewModel(
 
     private val _uiState = MutableStateFlow(CartUiState())
     val uiState: StateFlow<CartUiState> = _uiState.asStateFlow()
+
+    private val _savedAddress = MutableStateFlow("")
+    val savedAddress: StateFlow<String> = _savedAddress.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -56,6 +61,13 @@ class CartViewModel(
                 .collect { state ->
                     _uiState.value = state
                 }
+            viewModelScope.launch {
+                userRepository.getUser(customerId)
+                    .filterNotNull()
+                    .collect { user ->
+                        _savedAddress.value = user.savedAddress ?: ""
+                    }
+            }
         }
     }
 
@@ -156,13 +168,14 @@ class CartViewModel(
 class CartViewModelFactory(
     private val cartRepository: CartRepository,
     private val orderRepository: OrderRepository,
+    private val userRepository: UserRepository,
     private val restaurantId: String,
     private val customerId: String
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(CartViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return CartViewModel(cartRepository, orderRepository,restaurantId, customerId   ) as T
+            return CartViewModel(cartRepository, orderRepository,userRepository,restaurantId, customerId   ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
