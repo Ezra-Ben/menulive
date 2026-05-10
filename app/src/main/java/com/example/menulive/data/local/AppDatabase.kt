@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
         AvailabilityUpdate::class,
         Category::class
     ],
-    version = 3,
+    version = 1,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

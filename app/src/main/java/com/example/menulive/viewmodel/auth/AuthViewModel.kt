@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.User
 import com.example.menulive.data.model.UserRole
 import com.example.menulive.data.repository.UserRepository
+import com.example.menulive.data.repository.PreferenceRepository
 import com.example.menulive.data.local.utility.PasswordHasher
 import com.example.menulive.ui.components.navigation.customerNavItems
 import com.example.menulive.ui.components.navigation.util.NavDestination
@@ -19,18 +20,30 @@ data class AuthUiState(
     val currentUser: User? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
-    val isAuthenticated: Boolean = false
+    val isAuthenticated: Boolean = false,
+    val isOnboardingCompleted: Boolean = false
 )
+
 enum class AuthNavEvent {
     HOME,
     VENDOR_DASHBOARD,
     ENABLE_LOCATION
 }
 
-class AuthViewModel(private val userRepository: UserRepository) : ViewModel() {
+class AuthViewModel(
+    private val userRepository: UserRepository,
+    private val preferenceRepository: PreferenceRepository
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AuthUiState())
+    private val _uiState = MutableStateFlow(AuthUiState(
+        isOnboardingCompleted = preferenceRepository.isOnboardingCompleted()
+    ))
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    fun completeOnboarding() {
+        preferenceRepository.setOnboardingCompleted(true)
+        _uiState.value = _uiState.value.copy(isOnboardingCompleted = true)
+    }
 
     fun signIn(phoneNumber: String, password: String) {
         if (phoneNumber.isBlank() || password.isBlank()) {
@@ -113,7 +126,9 @@ class AuthViewModel(private val userRepository: UserRepository) : ViewModel() {
     }
 
     fun logout() {
-        _uiState.value = AuthUiState()
+        _uiState.value = AuthUiState(
+            isOnboardingCompleted = preferenceRepository.isOnboardingCompleted()
+        )
     }
 
     fun getNavItems(): List<NavDestination> {

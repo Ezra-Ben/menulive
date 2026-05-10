@@ -29,6 +29,8 @@ object AppContainer {
     private var updateRepository: UpdateRepository? = null
     @Volatile
     private var locationRepository: LocationRepository? = null
+    @Volatile
+    private var preferenceRepository: PreferenceRepository? = null
 
     // Dedicated scope for long-running background sync listeners
     private val externalScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -109,6 +111,14 @@ object AppContainer {
                 context = context.applicationContext,
                 apiKey = BuildConfig.MAPS_API_KEY
             ).also { locationRepository = it }
+        }
+    }
+
+    fun getPreferenceRepository(context: Context): PreferenceRepository {
+        return preferenceRepository ?: synchronized(this) {
+            preferenceRepository ?: PreferenceRepository(context.applicationContext).also {
+                preferenceRepository = it
+            }
         }
     }
 }

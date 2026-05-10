@@ -17,6 +17,7 @@ fun rememberAppViewModelFactory(
     val restaurantRepository = remember(context) { AppContainer.getRestaurantRepository(context) }
     val cartRepository = remember(context) { AppContainer.getCartRepository(context) }
     val locationRepository = remember(context) { AppContainer.getLocationRepository(context) }
+    val preferenceRepository = remember(context) { AppContainer.getPreferenceRepository(context) }
 
     return remember(userId, restaurantId) {
         AppViewModelFactory(
@@ -27,7 +28,8 @@ fun rememberAppViewModelFactory(
             cartRepo = cartRepository,
             userId = userId,
             restaurantId = restaurantId,
-            locationRepo = locationRepository
+            locationRepo = locationRepository,
+            preferenceRepo = preferenceRepository
         )
     }
 }
