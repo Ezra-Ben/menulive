@@ -2,7 +2,6 @@ package com.example.menulive.viewmodel.customer.cart
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.*
 import com.example.menulive.data.repository.CartRepository
@@ -162,21 +161,5 @@ class CartViewModel(
             orderRepository.placeOrder(order, orderItems)
             cartRepository.clearCart(cart.cartId)
         }
-    }
-}
-
-class CartViewModelFactory(
-    private val cartRepository: CartRepository,
-    private val orderRepository: OrderRepository,
-    private val userRepository: UserRepository,
-    private val restaurantId: String,
-    private val customerId: String
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(CartViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return CartViewModel(cartRepository, orderRepository,userRepository,restaurantId, customerId   ) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

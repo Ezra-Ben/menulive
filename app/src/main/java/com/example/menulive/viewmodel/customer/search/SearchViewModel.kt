@@ -1,7 +1,6 @@
 package com.example.menulive.viewmodel.customer.search
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.SearchResult
 import com.example.menulive.data.repository.MenuRepository
@@ -58,18 +57,5 @@ class SearchViewModel(
             .filterIsInstance<SearchResult.RestaurantResult>()
             .find { it.restaurant.restaurantId == restaurantId }
             ?.restaurant?.name ?: "Unknown Restaurant"
-    }
-}
-
-class SearchViewModelFactory(
-    private val menuRepository: MenuRepository,
-    private val restaurantRepository: RestaurantRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(SearchViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return SearchViewModel(menuRepository, restaurantRepository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

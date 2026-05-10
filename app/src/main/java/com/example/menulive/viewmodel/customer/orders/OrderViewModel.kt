@@ -1,14 +1,12 @@
 package com.example.menulive.viewmodel.customer.orders
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.*
 import com.example.menulive.data.repository.OrderRepository
 import com.example.menulive.data.repository.RestaurantRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.util.Date
 
 
 data class OrderHistoryUiState(
@@ -137,21 +135,5 @@ class OrderViewModel(
             val currentHistory = detailUiState.value.order?.statusHistory ?: emptyList()
             orderRepository.rejectOrder(orderId, currentHistory)
         }
-    }
-}
-
-
-
-class OrderViewModelFactory(
-    private val customerId: String,
-    private val orderRepository: OrderRepository,
-    private val restaurantRepository: RestaurantRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(OrderViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return OrderViewModel(customerId, orderRepository, restaurantRepository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
