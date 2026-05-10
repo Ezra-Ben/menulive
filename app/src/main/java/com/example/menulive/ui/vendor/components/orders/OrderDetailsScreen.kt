@@ -14,8 +14,8 @@ import com.example.menulive.ui.components.orders.OrderItemRow
 import com.example.menulive.ui.components.orders.StatusHistoryRow
 import com.example.menulive.ui.components.orders.statusColor
 import com.example.menulive.ui.components.orders.statusText
-import com.example.menulive.viewmodel.vendor.order.VendorOrderDetailUiState
-import com.example.menulive.viewmodel.vendor.order.VendorOrderViewModel
+import com.example.menulive.viewmodel.vendor.orders.VendorOrderDetailUiState
+import com.example.menulive.viewmodel.vendor.orders.VendorOrderViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.compose.ui.tooling.preview.Preview

@@ -1,4 +1,4 @@
-package com.example.menulive.viewmodel.vendor.order
+package com.example.menulive.viewmodel.vendor.orders
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.*
 import com.example.menulive.data.repository.OrderRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -24,6 +25,7 @@ data class VendorOrderDetailUiState(
     val total: Double = 0.0
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class VendorOrderViewModel(
     private val orderRepository: OrderRepository
 ) : ViewModel() {
@@ -32,7 +34,7 @@ class VendorOrderViewModel(
     private val restaurantId = "restaurant_1"
 
 
-    var selectedTab by mutableStateOf(0)
+    var selectedTab by mutableIntStateOf(0)
         private set
 
     var deliveryName by mutableStateOf("")
@@ -48,7 +50,7 @@ class VendorOrderViewModel(
 
 
     val uiState: StateFlow<VendorOrderUiState> =
-        orderRepository.getOrdersByRestaurant(restaurantId)
+        orderRepository.getOrdersByVendor(restaurantId)
             .flatMapLatest { orders ->
                 if (orders.isEmpty()) flowOf(VendorOrderUiState())
                 else {

@@ -29,7 +29,8 @@ fun AuthTextField(
     OutlinedTextField(
         value                = value,
         onValueChange        = onValueChange,
-        modifier             = Modifier.fillMaxWidth(),placeholder          = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier             = Modifier.fillMaxWidth(),
+        placeholder          = { Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         leadingIcon          = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         visualTransformation = if (isPassword) PasswordVisualTransformation()
         else VisualTransformation.None,
@@ -55,9 +56,9 @@ fun OrDivider() {
 }
 
 @Composable
-fun GoogleButton() {
+fun GoogleButton(onClick: () -> Unit) {
     OutlinedButton(
-        onClick  = {},
+        onClick  = onClick,
         modifier = Modifier.fillMaxWidth().height(56.dp),
         shape    = RoundedCornerShape(16.dp),
         border   = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)

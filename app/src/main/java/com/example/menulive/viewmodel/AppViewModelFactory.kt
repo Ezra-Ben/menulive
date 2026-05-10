@@ -17,6 +17,7 @@ import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 class AppViewModelFactory(
     private val menuRepo: MenuRepository,
     private val userRepo: UserRepository,
+    private val authRepo: AuthRepository,
     private val orderRepo: OrderRepository,
     private val restaurantRepo: RestaurantRepository,
     private val cartRepo: CartRepository,
@@ -30,7 +31,7 @@ class AppViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(AuthViewModel::class.java) ->
-                AuthViewModel(userRepo, preferenceRepo)
+                AuthViewModel(authRepo, userRepo, preferenceRepo)
 
             modelClass.isAssignableFrom(HomeViewModel::class.java) ->
                 HomeViewModel(

@@ -34,14 +34,14 @@ class VendorDashboardViewModel(
 
     val uiState: StateFlow<UiState> = combine(
         menuRepository.getMenuItemsByRestaurant(restaurantId),
-        orderRepository.getOrdersByVendor(restaurantId)
-    ) { menuItems, orders ->
+        orderRepository.getOrdersByVendor(restaurantId),
+        orderRepository.getOrderItemsByRestaurant(restaurantId)
+    ) { menuItems, orders, orderItems ->
 
         val today = Calendar.getInstance()
-        val todayOrders = orders.count { isSameDay(it.createdAt.time, today) }
+        val todayOrders = orders.count { isSameDay(it.placedAt.time, today) }
 
-        val popular = orders
-            .flatMap { it.items }
+        val popular = orderItems
             .groupBy { it.menuItemId }
             .mapValues { entry -> entry.value.sumOf { it.quantity } }
             .toList()

@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.menulive.BuildConfig
 import com.example.menulive.data.local.AppDatabase
 import com.example.menulive.data.repository.*
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,9 +15,12 @@ object AppContainer {
     private var database: AppDatabase? = null
 
     private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
+    private val auth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
 
     @Volatile
     private var userRepository: UserRepository? = null
+    @Volatile
+    private var authRepository: AuthRepository? = null
     @Volatile
     private var restaurantRepository: RestaurantRepository? = null
     @Volatile
@@ -50,6 +54,17 @@ object AppContainer {
                 firestore = firestore,
                 externalScope = externalScope
             ).also { userRepository = it }
+        }
+    }
+
+    fun getAuthRepository(context: Context): AuthRepository {
+        return authRepository ?: synchronized(this) {
+            authRepository ?: AuthRepository(
+                auth = auth,
+                firestore = firestore,
+                userDao = getDatabase(context).userDao(),
+                externalScope = externalScope
+            ).also { authRepository = it }
         }
     }
 

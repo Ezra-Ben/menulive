@@ -1,8 +1,7 @@
 package com.example.menulive.data.repository
 
 import com.example.menulive.data.local.dao.AvailabilityUpdateDao
-import com.example.menulive.data.mapper.toAvailabilityUpdate
-import com.example.menulive.data.mapper.toFirestoreMap
+import com.example.menulive.data.mapper.*
 import com.example.menulive.data.model.AvailabilityUpdate
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +22,6 @@ class UpdateRepository(
 
     /**
      * Listen for real-time updates to availability logs.
-     * All processing moved to background thread.
      */
     fun syncAvailabilityUpdates(menuItemId: String): Flow<Unit> = callbackFlow {
         val registration = firestore.collection("availability_updates")

@@ -75,11 +75,12 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.auth)
 
-    // Google Maps
+    // Google Maps & Auth
     implementation(libs.google.maps)
     implementation(libs.maps.compose)
     implementation(libs.google.places)
     implementation(libs.play.services.location)
+    implementation(libs.play.services.auth) // Added for Google Sign-In
     implementation(libs.accompanist.permissions)
 
     // Room Database

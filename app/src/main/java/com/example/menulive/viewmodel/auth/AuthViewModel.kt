@@ -4,17 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.User
 import com.example.menulive.data.model.UserRole
-import com.example.menulive.data.repository.UserRepository
+import com.example.menulive.data.repository.AuthRepository
 import com.example.menulive.data.repository.PreferenceRepository
-import com.example.menulive.data.local.utility.PasswordHasher
+import com.example.menulive.data.repository.UserRepository
 import com.example.menulive.ui.components.navigation.customerNavItems
 import com.example.menulive.ui.components.navigation.util.NavDestination
 import com.example.menulive.ui.components.navigation.vendorNavItems
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.google.firebase.auth.FirebaseUser
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 data class AuthUiState(
     val currentUser: User? = null,
@@ -31,6 +30,7 @@ enum class AuthNavEvent {
 }
 
 class AuthViewModel(
+    private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val preferenceRepository: PreferenceRepository
 ) : ViewModel() {
@@ -40,67 +40,94 @@ class AuthViewModel(
     ))
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    fun completeOnboarding() {
-        preferenceRepository.setOnboardingCompleted(true)
-        _uiState.value = _uiState.value.copy(isOnboardingCompleted = true)
+    private var userSyncJob: Job? = null
+
+    init {
+        // Observe Firebase Auth state and sync with Room/UI state
+        viewModelScope.launch {
+            authRepository.currentUserState.collect { firebaseUser ->
+                if (firebaseUser != null) {
+                    startUserSync(firebaseUser.uid)
+                } else {
+                    userSyncJob?.cancel()
+                    _uiState.update { it.copy(currentUser = null, isAuthenticated = false) }
+                }
+            }
+        }
     }
 
-    fun signIn(phoneNumber: String, password: String) {
-        if (phoneNumber.isBlank() || password.isBlank()) {
-            _uiState.value = _uiState.value.copy(error = "Please fill all fields")
+    private fun startUserSync(userId: String) {
+        userSyncJob?.cancel()
+        userSyncJob = viewModelScope.launch {
+            userRepository.getUser(userId).collect { user ->
+                if (user != null) {
+                    _uiState.update { it.copy(currentUser = user, isAuthenticated = true) }
+                }
+            }
+        }
+    }
+
+    fun completeOnboarding() {
+        preferenceRepository.setOnboardingCompleted(true)
+        _uiState.update { it.copy(isOnboardingCompleted = true) }
+    }
+
+    fun signIn(email: String, password: String) {
+        if (email.isBlank() || password.isBlank()) {
+            _uiState.update { it.copy(error = "Please fill all fields") }
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            val user = userRepository.getUserByPhone(phoneNumber)
-            if (user != null && PasswordHasher.verify(password, user.password)) {
-                _uiState.value = _uiState.value.copy(
-                    currentUser = user,
-                    isAuthenticated = true,
-                    isLoading = false
-                )
-            } else {
-                _uiState.value = _uiState.value.copy(
-                    error = "Invalid phone number or password",
-                    isLoading = false
-                )
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            val result = authRepository.signIn(email, password)
+            result.onSuccess {
+                // Success handled by auth state listener
+                _uiState.update { it.copy(isLoading = false) }
+            }.onFailure { e ->
+                _uiState.update { it.copy(error = e.message, isLoading = false) }
             }
         }
     }
 
     fun signUp(fullName: String, email: String, phoneNumber: String, password: String, role: UserRole) {
-        if (fullName.isBlank() || phoneNumber.isBlank() || password.isBlank()) {
-            _uiState.value = _uiState.value.copy(error = "Please fill all required fields")
+        if (fullName.isBlank() || phoneNumber.isBlank() || password.isBlank() || email.isBlank()) {
+            _uiState.update { it.copy(error = "Please fill all required fields") }
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            
-            val existingUser = userRepository.getUserByPhone(phoneNumber)
-            if (existingUser != null) {
-                _uiState.value = _uiState.value.copy(
-                    error = "User with this phone number already exists",
-                    isLoading = false
-                )
-                return@launch
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            val result = authRepository.signUp(email, password, fullName, phoneNumber, role)
+            result.onSuccess { user ->
+                _uiState.update { 
+                    it.copy(
+                        currentUser = user,
+                        isAuthenticated = true,
+                        isLoading = false
+                    ) 
+                }
+            }.onFailure { e ->
+                _uiState.update { it.copy(error = e.message, isLoading = false) }
             }
+        }
+    }
 
-            val newUser = User(
-                userId = UUID.randomUUID().toString(),
-                fullName = fullName,
-                email = email,
-                phoneNumber = phoneNumber,
-                password = PasswordHasher.hash(password),
-                role = role
-            )
-            userRepository.saveUser(newUser)
-            _uiState.value = _uiState.value.copy(
-                currentUser = newUser,
-                isAuthenticated = true,
-                isLoading = false
-            )
+    fun onGoogleSignInSuccess(firebaseUser: FirebaseUser, role: UserRole) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            val result = authRepository.handleGoogleSignIn(firebaseUser, role)
+            result.onSuccess { user ->
+                _uiState.update { 
+                    it.copy(
+                        currentUser = user,
+                        isAuthenticated = true,
+                        isLoading = false
+                    ) 
+                }
+            }.onFailure { e ->
+                _uiState.update { it.copy(error = e.message, isLoading = false) }
+            }
         }
     }
 
@@ -126,9 +153,11 @@ class AuthViewModel(
     }
 
     fun logout() {
-        _uiState.value = AuthUiState(
-            isOnboardingCompleted = preferenceRepository.isOnboardingCompleted()
-        )
+        viewModelScope.launch {
+            authRepository.signOut()
+            userSyncJob?.cancel()
+            _uiState.update { it.copy(currentUser = null, isAuthenticated = false) }
+        }
     }
 
     fun getNavItems(): List<NavDestination> {

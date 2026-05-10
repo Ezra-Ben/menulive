@@ -5,8 +5,6 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.menulive.data.local.dao.*
 import com.example.menulive.data.local.utility.Converters
 import com.example.menulive.data.local.utility.DatabaseSeeder
@@ -57,7 +55,10 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "menu_live_database"
-                ).fallbackToDestructiveMigration().addMigrations(MIGRATION_1_2).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
+
                 INSTANCE = instance
 
                 scope.launch(Dispatchers.IO) {
@@ -65,45 +66,6 @@ abstract class AppDatabase : RoomDatabase() {
                 }
 
                 instance
-            }
-        }
-
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("""
-            CREATE TABLE IF NOT EXISTS cart (
-                cartId TEXT NOT NULL PRIMARY KEY,
-                customerId TEXT NOT NULL,
-                createdAt INTEGER NOT NULL
-            )
-        """)
-                database.execSQL("""
-            CREATE TABLE IF NOT EXISTS cart_items (
-                cartItemId TEXT NOT NULL PRIMARY KEY,
-                cartId TEXT NOT NULL,
-                menuItemId TEXT NOT NULL,
-                restaurantId TEXT NOT NULL,
-                name TEXT NOT NULL,
-                quantity INTEGER NOT NULL,
-                unitPrice REAL NOT NULL,
-                addedAt INTEGER NOT NULL
-            )
-        """)
-                database.execSQL("""
-            CREATE TABLE IF NOT EXISTS order_items (
-                orderItemId TEXT NOT NULL PRIMARY KEY,
-                orderId TEXT NOT NULL,
-                menuItemId TEXT NOT NULL,
-                name TEXT NOT NULL,
-                unitPrice REAL NOT NULL,
-                quantity INTEGER NOT NULL
-            )
-        """)
-            }
-        }
-        val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE cart ADD COLUMN restaurantId TEXT NOT NULL DEFAULT ''")
             }
         }
     }

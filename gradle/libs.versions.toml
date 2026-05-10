@@ -15,6 +15,7 @@ gson = "2.11.0"
 googleMaps = "20.0.0"
 mapsCompose = "6.1.2"
 playServicesLocation = "21.3.0"
+playServicesAuth = "21.3.0"
 places = "3.4.0"
 secretsPlugin = "2.0.1"
 accompanistPermissions = "0.37.3"
@@ -46,6 +47,7 @@ gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 google-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "googleMaps" }
 maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 google-places = { group = "com.google.android.libraries.places", name = "places", version.ref = "places" }
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanistPermissions" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }

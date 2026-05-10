@@ -2,9 +2,7 @@ package com.example.menulive.data.repository
 
 import com.example.menulive.data.local.dao.CategoryDao
 import com.example.menulive.data.local.dao.RestaurantDao
-import com.example.menulive.data.mapper.toCategory
-import com.example.menulive.data.mapper.toFirestoreMap
-import com.example.menulive.data.mapper.toRestaurant
+import com.example.menulive.data.mapper.*
 import com.example.menulive.data.model.Category
 import com.example.menulive.data.model.Restaurant
 import com.google.firebase.firestore.FirebaseFirestore
@@ -26,7 +24,6 @@ class RestaurantRepository(
 
     /**
      * Listen for real-time updates to all restaurants in Firestore.
-     * All processing (mapping and DB writing) moved to background thread.
      */
     fun syncRestaurants(): Flow<Unit> = callbackFlow {
         val registration = firestore.collection("restaurants")
@@ -36,7 +33,6 @@ class RestaurantRepository(
                     return@addSnapshotListener
                 }
 
-                // Move ALL processing to background scope to keep UI responsive
                 externalScope.launch {
                     snapshot?.documents?.forEach { doc ->
                         doc.data?.toRestaurant()?.let { restaurant ->
@@ -101,7 +97,6 @@ class RestaurantRepository(
         }
         categoryDao.insertCategories(categories)
     }
-    suspend fun insertCategories(categories: List<Category>) = categoryDao.insertCategories(categories)
 
     fun getRestaurantsByIds(ids: List<String>): Flow<List<Restaurant>> {
         return restaurantDao.getRestaurantsByIds(ids)

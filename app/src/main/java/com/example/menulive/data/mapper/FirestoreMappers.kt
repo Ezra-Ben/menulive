@@ -5,7 +5,7 @@ import com.google.firebase.Timestamp
 import java.util.*
 
 /**
- * Mappers to convert Room Entities to Firestore Maps
+ * Mappers to convert Room Entities to Firestore Maps (DTOs)
  */
 
 fun User.toFirestoreMap(): Map<String, Any?> {
@@ -23,29 +23,22 @@ fun User.toFirestoreMap(): Map<String, Any?> {
     )
 }
 
-fun Order.toFirestoreMap(): Map<String, Any?> {
+fun Restaurant.toFirestoreMap(): Map<String, Any?> {
     return mapOf(
-        "orderId" to orderId,
-        "customerUserId" to customerUserId,
         "restaurantId" to restaurantId,
-        "items" to items.map { it.toFirestoreMap() },
-        "totalAmount" to totalAmount,
-        "pickupTime" to pickupTime?.let { Timestamp(it) },
-        "paymentMethod" to paymentMethod,
-        "paymentStatus" to paymentStatus,
-        "orderStatus" to orderStatus.name,
+        "ownerUserId" to ownerUserId,
+        "name" to name,
+        "imageUrl" to imageUrl,
+        "description" to description,
+        "rating" to rating,
+        "distance" to distance,
+        "physicalAddress" to physicalAddress,
+        "latitude" to latitude,
+        "longitude" to longitude,
+        "openingHours" to openingHours,
+        "contactNumber" to contactNumber,
+        "categories" to categories,
         "createdAt" to Timestamp(createdAt)
-    )
-}
-
-fun CartItem.toFirestoreMap(): Map<String, Any?> {
-    return mapOf(
-        "cartItemId" to cartItemId,
-        "menuItemId" to menuItemId,
-        "restaurantId" to restaurantId,
-        "quantity" to quantity,
-        "unitPrice" to unitPrice,
-        "subtotal" to subtotal
     )
 }
 
@@ -56,28 +49,40 @@ fun MenuItem.toFirestoreMap(): Map<String, Any?> {
         "name" to name,
         "description" to description,
         "categoryId" to categoryId,
+        "category" to category,
         "imageUrl" to imageUrl,
         "price" to price,
         "availabilityStatus" to availabilityStatus.name,
         "quantityRemaining" to quantityRemaining,
-        "isActive" to isActive
+        "isActive" to isActive,
+        "updatedAt" to Timestamp(updatedAt)
     )
 }
 
-fun Restaurant.toFirestoreMap(): Map<String, Any?> {
+fun Order.toFirestoreMap(): Map<String, Any?> {
     return mapOf(
+        "orderId" to orderId,
         "restaurantId" to restaurantId,
-        "ownerUserId" to ownerUserId,
-        "name" to name,
-        "imageUrl" to imageUrl,
-        "description" to description,
-        "rating" to rating,
-        "physicalAddress" to physicalAddress,
-        "latitude" to latitude,
-        "longitude" to longitude,
-        "openingHours" to openingHours,
-        "contactNumber" to contactNumber,
-        "categories" to categories
+        "customerId" to customerId,
+        "orderStatus" to orderStatus.name,
+        "orderType" to orderType.name,
+        "placedAt" to Timestamp(placedAt),
+        "estimatedPickupTime" to estimatedPickupTime?.let { Timestamp(it) },
+        "estimatedDeliveryTime" to estimatedDeliveryTime?.let { Timestamp(it) },
+        "deliveryPerson" to deliveryPerson?.let {
+            mapOf(
+                "id" to it.id,
+                "name" to it.name,
+                "phoneNumber" to it.phoneNumber
+            )
+        },
+        "completedAt" to completedAt?.let { Timestamp(it) },
+        "statusHistory" to statusHistory.map {
+            mapOf(
+                "status" to it.status.name,
+                "time" to Timestamp(it.time)
+            )
+        }
     )
 }
 
@@ -103,10 +108,9 @@ fun AvailabilityUpdate.toFirestoreMap(): Map<String, Any?> {
 }
 
 /**
- * Mappers to convert Firestore Documents back to Room Entities
+ * Mappers to convert Firestore Documents (Maps) back to Room Entities
  */
 
-@Suppress("UNCHECKED_CAST")
 fun Map<String, Any?>.toUser(): User {
     return User(
         userId = this["userId"] as? String ?: "",
@@ -122,32 +126,22 @@ fun Map<String, Any?>.toUser(): User {
     )
 }
 
-@Suppress("UNCHECKED_CAST")
-fun Map<String, Any?>.toOrder(): Order {
-    val itemsMap = this["items"] as? List<Map<String, Any?>> ?: emptyList()
-    return Order(
-        orderId = this["orderId"] as? String ?: "",
-        customerUserId = this["customerUserId"] as? String ?: "",
+fun Map<String, Any?>.toRestaurant(): Restaurant {
+    return Restaurant(
         restaurantId = this["restaurantId"] as? String ?: "",
-        items = itemsMap.map { it.toCartItem() },
-        totalAmount = (this["totalAmount"] as? Number)?.toDouble() ?: 0.0,
-        pickupTime = (this["pickupTime"] as? Timestamp)?.toDate(),
-        paymentMethod = this["paymentMethod"] as? String ?: "",
-        paymentStatus = this["paymentStatus"] as? String ?: "",
-        orderStatus = OrderStatus.valueOf(this["orderStatus"] as? String ?: OrderStatus.PENDING.name),
+        ownerUserId = this["ownerUserId"] as? String ?: "",
+        name = this["name"] as? String ?: "",
+        imageUrl = this["imageUrl"] as? String ?: "",
+        description = this["description"] as? String ?: "",
+        rating = (this["rating"] as? Number)?.toDouble() ?: 0.0,
+        distance = (this["distance"] as? Number)?.toDouble() ?: 0.0,
+        physicalAddress = this["physicalAddress"] as? String ?: "",
+        latitude = (this["latitude"] as? Number)?.toDouble() ?: 0.0,
+        longitude = (this["longitude"] as? Number)?.toDouble() ?: 0.0,
+        openingHours = this["openingHours"] as? String ?: "",
+        contactNumber = this["contactNumber"] as? String ?: "",
+        categories = (this["categories"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
         createdAt = (this["createdAt"] as? Timestamp)?.toDate() ?: Date()
-    )
-}
-
-fun Map<String, Any?>.toCartItem(): CartItem {
-    return CartItem(
-        cartItemId = this["cartItemId"] as? String ?: "",
-        customerId = "", 
-        menuItemId = this["menuItemId"] as? String ?: "",
-        restaurantId = this["restaurantId"] as? String ?: "",
-        quantity = (this["quantity"] as? Number)?.toInt() ?: 0,
-        unitPrice = (this["unitPrice"] as? Number)?.toDouble() ?: 0.0,
-        subtotal = (this["subtotal"] as? Number)?.toDouble() ?: 0.0
     )
 }
 
@@ -158,29 +152,13 @@ fun Map<String, Any?>.toMenuItem(): MenuItem {
         name = this["name"] as? String ?: "",
         description = this["description"] as? String ?: "",
         categoryId = (this["categoryId"] as? Number)?.toInt() ?: 0,
+        category = this["category"] as? String ?: "",
         imageUrl = this["imageUrl"] as? String ?: "",
-        price = (this["price"] as? Number)?.toInt() ?: 0,
+        price = (this["price"] as? Number)?.toDouble() ?: 0.0,
         availabilityStatus = AvailabilityStatus.valueOf(this["availabilityStatus"] as? String ?: AvailabilityStatus.AVAILABLE.name),
         quantityRemaining = (this["quantityRemaining"] as? Number)?.toInt() ?: 0,
-        isActive = this["isActive"] as? Boolean ?: true
-    )
-}
-
-@Suppress("UNCHECKED_CAST")
-fun Map<String, Any?>.toRestaurant(): Restaurant {
-    return Restaurant(
-        restaurantId = this["restaurantId"] as? String ?: "",
-        ownerUserId = this["ownerUserId"] as? String ?: "",
-        name = this["name"] as? String ?: "",
-        imageUrl = this["imageUrl"] as? String ?: "",
-        description = this["description"] as? String ?: "",
-        rating = (this["rating"] as? Number)?.toDouble() ?: 0.0,
-        physicalAddress = this["physicalAddress"] as? String ?: "",
-        latitude = (this["latitude"] as? Number)?.toDouble() ?: 0.0,
-        longitude = (this["longitude"] as? Number)?.toDouble() ?: 0.0,
-        openingHours = this["openingHours"] as? String ?: "",
-        contactNumber = this["contactNumber"] as? String ?: "",
-        categories = this["categories"] as? List<String> ?: emptyList()
+        isActive = this["isActive"] as? Boolean ?: true,
+        updatedAt = (this["updatedAt"] as? Timestamp)?.toDate() ?: Date()
     )
 }
 
@@ -202,5 +180,39 @@ fun Map<String, Any?>.toAvailabilityUpdate(): AvailabilityUpdate {
         newQuantity = (this["newQuantity"] as? Number)?.toInt() ?: 0,
         updatedByUserId = this["updatedByUserId"] as? String ?: "",
         updatedAt = (this["updatedAt"] as? Timestamp)?.toDate() ?: Date()
+    )
+}
+
+@Suppress("UNCHECKED_CAST")
+fun Map<String, Any?>.toOrder(): Order {
+    val dpMap = this["deliveryPerson"] as? Map<String, Any?>
+    val deliveryPerson = dpMap?.let {
+        DeliveryPerson(
+            id = it["id"] as? String ?: "",
+            name = it["name"] as? String ?: "",
+            phoneNumber = it["phoneNumber"] as? String ?: ""
+        )
+    }
+
+    val historyList = this["statusHistory"] as? List<Map<String, Any?>> ?: emptyList()
+    val statusHistory = historyList.map {
+        StatusUpdate(
+            status = OrderStatus.valueOf(it["status"] as? String ?: OrderStatus.PENDING.name),
+            time = (it["time"] as? Timestamp)?.toDate() ?: Date()
+        )
+    }
+
+    return Order(
+        orderId = this["orderId"] as? String ?: "",
+        restaurantId = this["restaurantId"] as? String ?: "",
+        customerId = this["customerId"] as? String ?: "",
+        orderStatus = OrderStatus.valueOf(this["orderStatus"] as? String ?: OrderStatus.PENDING.name),
+        orderType = OrderType.valueOf(this["orderType"] as? String ?: OrderType.PICKUP.name),
+        placedAt = (this["placedAt"] as? Timestamp)?.toDate() ?: Date(),
+        estimatedPickupTime = (this["estimatedPickupTime"] as? Timestamp)?.toDate(),
+        estimatedDeliveryTime = (this["estimatedDeliveryTime"] as? Timestamp)?.toDate(),
+        deliveryPerson = deliveryPerson,
+        completedAt = (this["completedAt"] as? Timestamp)?.toDate(),
+        statusHistory = statusHistory
     )
 }
