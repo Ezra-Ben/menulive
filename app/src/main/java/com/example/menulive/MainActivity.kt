@@ -18,7 +18,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.menulive.data.AppContainer
 import com.example.menulive.ui.components.auth.AppScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.menulive.ui.components.auth.EnableLocationScreen
@@ -44,11 +43,8 @@ import com.example.menulive.ui.vendor.components.profile.EditProfileScreen as Ve
 import com.example.menulive.viewmodel.auth.AuthNavEvent
 import com.example.menulive.viewmodel.auth.AuthViewModel
 import com.example.menulive.viewmodel.customer.cart.CartViewModel
-import com.example.menulive.viewmodel.customer.cart.CartViewModelFactory
 import com.example.menulive.viewmodel.customer.orders.OrderViewModel
-import com.example.menulive.viewmodel.customer.orders.OrderViewModelFactory
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
-import com.example.menulive.viewmodel.customer.search.SearchViewModelFactory
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
 
 class MainActivity : ComponentActivity() {
@@ -69,22 +65,6 @@ class MainActivity : ComponentActivity() {
                 val authState by authViewModel.uiState.collectAsState()
                 val currentUserId = authState.currentUser?.userId.orEmpty()
 
-
-                val searchViewModel: SearchViewModel = viewModel(
-                    factory = SearchViewModelFactory(
-                        menuRepository = AppContainer.getMenuRepository(this),
-                        restaurantRepository = AppContainer.getRestaurantRepository(this)
-                    )
-                )
-
-                val orderViewModel: OrderViewModel = viewModel(
-                    factory = OrderViewModelFactory(
-                        customerId = currentUserId,
-                        orderRepository = AppContainer.getOrderRepository(this),
-                        restaurantRepository = AppContainer.getRestaurantRepository(this)
-                    )
-                )
-
                 val authScreens = listOf(
                     AppScreen.SplashScreen.name,
                     AppScreen.Onboarding.name,
@@ -101,7 +81,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Determine start destination: splash if not onboarded, else sign in
                 val startDestination = if (authState.isOnboardingCompleted) {
                     AppScreen.SignIn.name
                 } else {
@@ -217,21 +196,16 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("restaurantId") { type = NavType.StringType })
                         ) { backStackEntry ->
                             val restaurantId = backStackEntry.arguments?.getString("restaurantId") ?: ""
-
                             val cartViewModel: CartViewModel = viewModel(
-                                factory = CartViewModelFactory(
-                                    cartRepository = AppContainer.getCartRepository(this@MainActivity),
-                                    orderRepository = AppContainer.getOrderRepository(this@MainActivity),
-                                    userRepository = AppContainer.getUserRepository(this@MainActivity),
-                                    restaurantId = restaurantId,
-                                    customerId = currentUserId
+                                factory = rememberAppViewModelFactory(
+                                    userId = currentUserId,
+                                    restaurantId = restaurantId
                                 )
                             )
                             CartScreen(
                                 viewModel = cartViewModel,
                                 onOrderPlaced = { navController.popBackStack() },
                                 onChangeAddress = {
-
                                     navController.navigate("location_picker/$currentUserId")
                                 }
                             )
@@ -239,6 +213,7 @@ class MainActivity : ComponentActivity() {
 
 
                         composable(Customer.Search.route) {
+                            val searchViewModel: SearchViewModel = viewModel(factory = appFactory)
                             SearchScreen(
                                 viewModel = searchViewModel,
                                 onRestaurantClick = { restaurantId ->
@@ -251,6 +226,9 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Customer.Orders.route) {
+                            val orderViewModel: OrderViewModel = viewModel(
+                                factory = rememberAppViewModelFactory(userId = currentUserId)
+                            )
                             OrderHistoryScreen(
                                 viewModel = orderViewModel,
                                 onOrderClick = { orderId ->
@@ -263,6 +241,9 @@ class MainActivity : ComponentActivity() {
                             route = "order_detail/{orderId}",
                             arguments = listOf(navArgument("orderId") { type = NavType.StringType })
                         ) {
+                            val orderViewModel: OrderViewModel = viewModel(
+                                factory = rememberAppViewModelFactory(userId = currentUserId)
+                            )
                             OrderDetailsScreen(
                                 viewModel = orderViewModel,
                                 onBackClick = { navController.popBackStack() }

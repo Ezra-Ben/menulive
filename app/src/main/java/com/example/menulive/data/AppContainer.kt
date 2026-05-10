@@ -79,16 +79,20 @@ object AppContainer {
 
     fun getCartRepository(context: Context): CartRepository {
         return cartRepository ?: synchronized(this) {
-            cartRepository ?: CartRepository(getDatabase(context).cartItemDao()).also {
-                cartRepository = it
-            }
+            val db = getDatabase(context)
+            cartRepository ?: CartRepository(
+                cartDao = db.cartDao(),
+                cartItemDao = db.cartItemDao()
+            ).also { cartRepository = it }
         }
     }
 
     fun getOrderRepository(context: Context): OrderRepository {
         return orderRepository ?: synchronized(this) {
+            val db = getDatabase(context)
             orderRepository ?: OrderRepository(
-                orderDao = getDatabase(context).orderDao(),
+                orderDao = db.orderDao(),
+                orderItemDao = db.orderItemDao(),
                 firestore = firestore,
                 externalScope = externalScope
             ).also { orderRepository = it }

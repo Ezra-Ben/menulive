@@ -53,11 +53,14 @@ class AppViewModelFactory(
             modelClass.isAssignableFrom(CartViewModel::class.java) ->
                 CartViewModel(
                     cartRepository = cartRepo,
+                    orderRepository = orderRepo,
+                    userRepository = userRepo,
+                    restaurantId = requireId(restaurantId, "restaurantId"),
                     customerId = requireId(userId, "customerId")
                 )
 
-            modelClass.isAssignableFrom(OrderHistoryViewModel::class.java) ->
-                OrderHistoryViewModel(
+            modelClass.isAssignableFrom(OrderViewModel::class.java) ->
+                OrderViewModel(
                     customerId = requireId(userId, "customerId"),
                     orderRepository = orderRepo,
                     restaurantRepository = restaurantRepo
