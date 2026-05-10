@@ -18,7 +18,7 @@ import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
 import com.example.menulive.viewmodel.location.LocationViewModel
 import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
-
+import com.example.menulive.viewmodel.vendor.MenuViewModel
 class AppViewModelFactory(
     private val menuRepo: MenuRepository,
     private val userRepo: UserRepository,
@@ -35,7 +35,7 @@ class AppViewModelFactory(
         return when {
 
             modelClass.isAssignableFrom(AuthViewModel::class.java) ->
-                AuthViewModel(userRepo)
+                AuthViewModel(userRepo, restaurantRepo)
 
             modelClass.isAssignableFrom(HomeViewModel::class.java) ->
                 HomeViewModel(
@@ -86,8 +86,10 @@ class AppViewModelFactory(
                     locationRepository = locationRepo,
                     userRepository = userRepo
                 )
-
-
+            modelClass.isAssignableFrom(MenuViewModel::class.java) -> MenuViewModel(
+                menuRepository = menuRepo,
+                restaurantId   = requireId(restaurantId, "restaurantId")
+            )
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         } as T
     }

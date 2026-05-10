@@ -38,7 +38,12 @@ import com.example.menulive.ui.vendor.components.profile.EditProfileScreen as Ve
 import com.example.menulive.viewmodel.auth.AuthNavEvent
 import com.example.menulive.viewmodel.auth.AuthViewModel
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
-
+import com.example.menulive.ui.vendor.MenuScreen
+import androidx.compose.runtime.key
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.CircularProgressIndicator
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -190,7 +195,9 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navController.popBackStack() },
                                 onMenuItemClick = { itemId ->
                                     navController.navigate("menu_item/$itemId")
-                                }
+                                },
+                                onCartClick     = { navController.navigate("cart/$restaurantId") }
+
                             )
                         }
 
@@ -211,10 +218,21 @@ class MainActivity : ComponentActivity() {
                             VendorDashboardScreen()
                         }
 
-                        composable(Vendor.Menu.route) {
-                            Text("Vendor Menu Screen")
-                        }
+                       composable(Vendor.Menu.route) {
+                            val authState by authViewModel.uiState.collectAsState()
+                            val vendorRestaurantId = authState.vendorRestaurantId
 
+                            if (vendorRestaurantId != null) {
+                               MenuScreen(restaurantId = vendorRestaurantId)
+                            } else {
+                               Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                   ) {
+                                    CircularProgressIndicator()
+                                }
+                            }
+                       }
                         composable(Vendor.Orders.route) {
                             Text("Vendor Orders Screen")
                         }

@@ -55,6 +55,7 @@ fun RestaurantScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     onMenuItemClick: (String) -> Unit,
+    onCartClick    : () -> Unit = {},
 ) {
     val context = LocalContext.current
     val appFactory = rememberAppViewModelFactory(restaurantId = restaurantId)
@@ -298,11 +299,9 @@ fun RestaurantScreen(
             }
         }
 
-        // Order button
+        // cart button
         Button(
-            onClick = {
-                Toast.makeText(context, "Order summary coming soon", Toast.LENGTH_SHORT).show()
-            },
+            onClick = onCartClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
@@ -314,7 +313,7 @@ fun RestaurantScreen(
             )
         ) {
             Text(
-                "Order for Pickup",
+                "View Cart",
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp

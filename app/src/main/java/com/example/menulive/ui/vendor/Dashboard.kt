@@ -61,7 +61,6 @@ fun VendorDashboardScreen() {
 
         Spacer(modifier = Modifier.height(28.dp))
 
-
         // 🔷 SUMMARY CARDS
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -85,7 +84,6 @@ fun VendorDashboardScreen() {
         }
 
         Spacer(modifier = Modifier.height(28.dp))
-
 
         // 🔷 POPULAR ITEMS
         Text(
@@ -132,7 +130,6 @@ fun VendorDashboardScreen() {
         }
 
         Spacer(modifier = Modifier.height(28.dp))
-
 
         // 🔷 LOW STOCK
         Text(
