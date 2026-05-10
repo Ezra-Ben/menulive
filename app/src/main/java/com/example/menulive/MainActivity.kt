@@ -20,6 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.menulive.data.AppContainer
 import com.example.menulive.ui.components.auth.AppScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.menulive.ui.components.auth.EnableLocationScreen
 import com.example.menulive.ui.components.auth.SignIn
 import com.example.menulive.ui.components.auth.SignUp
@@ -32,6 +33,8 @@ import com.example.menulive.ui.customer.components.home.screens.MenuItemScreen
 import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
 import com.example.menulive.ui.customer.components.profile.EditProfileScreen as CustomerEditProfileScreen
 import com.example.menulive.ui.components.location.LocationSelectionScreen
+import com.example.menulive.ui.components.splash.OnboardingScreen
+import com.example.menulive.ui.components.splash.SplashScreen
 import com.example.menulive.ui.customer.components.orders.OrderDetailsScreen
 import com.example.menulive.ui.customer.components.cart.CartScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
@@ -51,6 +54,7 @@ import com.example.menulive.viewmodel.rememberAppViewModelFactory
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -82,6 +86,8 @@ class MainActivity : ComponentActivity() {
                 )
 
                 val authScreens = listOf(
+                    AppScreen.SplashScreen.name,
+                    AppScreen.Onboarding.name,
                     AppScreen.SignIn.name,
                     AppScreen.CreateAccount.name,
                     AppScreen.EnableLocation.name
@@ -95,6 +101,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Determine start destination: splash if not onboarded, else sign in
+                val startDestination = if (authState.isOnboardingCompleted) {
+                    AppScreen.SignIn.name
+                } else {
+                    AppScreen.SplashScreen.name
+                }
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
@@ -106,9 +119,31 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = AppScreen.SignIn.name,
+                        startDestination = startDestination,
                         modifier = Modifier.padding(innerPadding)
                     ) {
+
+                        composable(AppScreen.SplashScreen.name) {
+                            SplashScreen(
+                                onTimeout = {
+                                    navController.navigate(AppScreen.Onboarding.name) {
+                                        popUpTo(AppScreen.SplashScreen.name) { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+
+                        composable(AppScreen.Onboarding.name) {
+                            OnboardingScreen(
+                                onFinished = {
+                                    authViewModel.completeOnboarding()
+                                    navController.navigate(AppScreen.SignIn.name) {
+                                        popUpTo(AppScreen.Onboarding.name) { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+
                         composable(AppScreen.SignIn.name) {
                             SignIn(
                                 authViewModel = authViewModel,
@@ -215,7 +250,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-
                         composable(Customer.Orders.route) {
                             OrderHistoryScreen(
                                 viewModel = orderViewModel,
@@ -313,6 +347,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
+
 
                         composable(
                             route = Customer.EditProfile.route,

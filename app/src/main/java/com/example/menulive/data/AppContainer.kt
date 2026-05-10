@@ -3,21 +3,17 @@ package com.example.menulive.data
 import android.content.Context
 import com.example.menulive.BuildConfig
 import com.example.menulive.data.local.AppDatabase
+import com.example.menulive.data.repository.*
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import com.example.menulive.data.repository.CartRepository
-import com.example.menulive.data.repository.MenuRepository
-import com.example.menulive.data.repository.OrderRepository
-import com.example.menulive.data.repository.RestaurantRepository
-import com.example.menulive.data.repository.UserRepository
-import com.example.menulive.data.repository.UpdateRepository
-import com.example.menulive.data.repository.LocationRepository
-
 
 object AppContainer {
     @Volatile
     private var database: AppDatabase? = null
+
+    private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
 
     @Volatile
     private var userRepository: UserRepository? = null
@@ -33,12 +29,15 @@ object AppContainer {
     private var updateRepository: UpdateRepository? = null
     @Volatile
     private var locationRepository: LocationRepository? = null
+    @Volatile
+    private var preferenceRepository: PreferenceRepository? = null
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Dedicated scope for long-running background sync listeners
+    private val externalScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private fun getDatabase(context: Context): AppDatabase {
         return database ?: synchronized(this) {
-            database ?: AppDatabase.getDatabase(context.applicationContext, scope).also {
+            database ?: AppDatabase.getDatabase(context.applicationContext, externalScope).also {
                 database = it
             }
         }
@@ -46,9 +45,11 @@ object AppContainer {
 
     fun getUserRepository(context: Context): UserRepository {
         return userRepository ?: synchronized(this) {
-            userRepository ?: UserRepository(getDatabase(context).userDao()).also {
-                userRepository = it
-            }
+            userRepository ?: UserRepository(
+                userDao = getDatabase(context).userDao(),
+                firestore = firestore,
+                externalScope = externalScope
+            ).also { userRepository = it }
         }
     }
 
@@ -56,22 +57,29 @@ object AppContainer {
         return restaurantRepository ?: synchronized(this) {
             restaurantRepository ?: run {
                 val db = getDatabase(context)
-                RestaurantRepository(db.restaurantDao(), db.categoryDao())
+                RestaurantRepository(
+                    restaurantDao = db.restaurantDao(),
+                    categoryDao = db.categoryDao(),
+                    firestore = firestore,
+                    externalScope = externalScope
+                )
             }.also { restaurantRepository = it }
         }
     }
 
     fun getMenuRepository(context: Context): MenuRepository {
         return menuRepository ?: synchronized(this) {
-            menuRepository ?: MenuRepository(getDatabase(context).menuItemDao()).also {
-                menuRepository = it
-            }
+            menuRepository ?: MenuRepository(
+                menuItemDao = getDatabase(context).menuItemDao(),
+                firestore = firestore,
+                externalScope = externalScope
+            ).also { menuRepository = it }
         }
     }
 
     fun getCartRepository(context: Context): CartRepository {
         return cartRepository ?: synchronized(this) {
-            cartRepository ?: CartRepository(getDatabase(context).cartDao(),getDatabase(context).cartItemDao()).also {
+            cartRepository ?: CartRepository(getDatabase(context).cartItemDao()).also {
                 cartRepository = it
             }
         }
@@ -79,17 +87,21 @@ object AppContainer {
 
     fun getOrderRepository(context: Context): OrderRepository {
         return orderRepository ?: synchronized(this) {
-            orderRepository ?: OrderRepository(getDatabase(context).orderDao(),getDatabase(context).orderItemDao()).also {
-                orderRepository = it
-            }
+            orderRepository ?: OrderRepository(
+                orderDao = getDatabase(context).orderDao(),
+                firestore = firestore,
+                externalScope = externalScope
+            ).also { orderRepository = it }
         }
     }
 
     fun getUpdateRepository(context: Context): UpdateRepository {
         return updateRepository ?: synchronized(this) {
-            updateRepository ?: UpdateRepository(getDatabase(context).availabilityUpdateDao()).also {
-                updateRepository = it
-            }
+            updateRepository ?: UpdateRepository(
+                availabilityUpdateDao = getDatabase(context).availabilityUpdateDao(),
+                firestore = firestore,
+                externalScope = externalScope
+            ).also { updateRepository = it }
         }
     }
 
@@ -99,6 +111,14 @@ object AppContainer {
                 context = context.applicationContext,
                 apiKey = BuildConfig.MAPS_API_KEY
             ).also { locationRepository = it }
+        }
+    }
+
+    fun getPreferenceRepository(context: Context): PreferenceRepository {
+        return preferenceRepository ?: synchronized(this) {
+            preferenceRepository ?: PreferenceRepository(context.applicationContext).also {
+                preferenceRepository = it
+            }
         }
     }
 }

@@ -2,23 +2,105 @@ package com.example.menulive.data.repository
 
 import com.example.menulive.data.local.dao.CategoryDao
 import com.example.menulive.data.local.dao.RestaurantDao
+import com.example.menulive.data.mapper.toCategory
+import com.example.menulive.data.mapper.toFirestoreMap
+import com.example.menulive.data.mapper.toRestaurant
 import com.example.menulive.data.model.Category
 import com.example.menulive.data.model.Restaurant
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class RestaurantRepository(
     private val restaurantDao: RestaurantDao,
-    private val categoryDao: CategoryDao
+    private val categoryDao: CategoryDao,
+    private val firestore: FirebaseFirestore,
+    private val externalScope: CoroutineScope
 ) {
     val allRestaurants: Flow<List<Restaurant>> = restaurantDao.getAllRestaurants()
     val allCategories: Flow<List<Category>> = categoryDao.getAllCategories()
 
+    /**
+     * Listen for real-time updates to all restaurants in Firestore.
+     * All processing (mapping and DB writing) moved to background thread.
+     */
+    fun syncRestaurants(): Flow<Unit> = callbackFlow {
+        val registration = firestore.collection("restaurants")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+
+                // Move ALL processing to background scope to keep UI responsive
+                externalScope.launch {
+                    snapshot?.documents?.forEach { doc ->
+                        doc.data?.toRestaurant()?.let { restaurant ->
+                            restaurantDao.insertRestaurant(restaurant)
+                        }
+                    }
+                }
+                trySend(Unit)
+            }
+        awaitClose { registration.remove() }
+    }
+
+    /**
+     * Listen for real-time updates to sync categories.
+     */
+    fun syncCategories(): Flow<Unit> = callbackFlow {
+        val registration = firestore.collection("categories")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+
+                externalScope.launch {
+                    snapshot?.documents?.forEach { doc ->
+                        doc.data?.toCategory()?.let { category ->
+                            categoryDao.insertCategories(listOf(category))
+                        }
+                    }
+                }
+                trySend(Unit)
+            }
+        awaitClose { registration.remove() }
+    }
+
     fun getRestaurantById(id: String): Flow<Restaurant?> = restaurantDao.getRestaurantById(id)
 
-    suspend fun insertRestaurant(restaurant: Restaurant) = restaurantDao.insertRestaurant(restaurant)
+    suspend fun insertRestaurant(restaurant: Restaurant) {
+        firestore.collection("restaurants")
+            .document(restaurant.restaurantId)
+            .set(restaurant.toFirestoreMap())
+            .await()
 
-    suspend fun deleteRestaurant(restaurant: Restaurant) = restaurantDao.deleteRestaurant(restaurant)
+        restaurantDao.insertRestaurant(restaurant)
+    }
 
+    suspend fun deleteRestaurant(restaurant: Restaurant) {
+        firestore.collection("restaurants")
+            .document(restaurant.restaurantId)
+            .delete()
+            .await()
+
+        restaurantDao.deleteRestaurant(restaurant)
+    }
+
+    suspend fun insertCategories(categories: List<Category>) {
+        categories.forEach { category ->
+            firestore.collection("categories")
+                .document(category.id.toString())
+                .set(category.toFirestoreMap())
+                .await()
+        }
+        categoryDao.insertCategories(categories)
+    }
     suspend fun insertCategories(categories: List<Category>) = categoryDao.insertCategories(categories)
 
     fun getRestaurantsByIds(ids: List<String>): Flow<List<Restaurant>> {
