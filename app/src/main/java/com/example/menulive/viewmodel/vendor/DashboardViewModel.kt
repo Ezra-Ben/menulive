@@ -24,22 +24,7 @@ class VendorDashboardViewModel(
         val isLoading: Boolean = false
     )
 
-    init {
-        // Start real-time sync for data relevant to the Vendor Dashboard
-        startVendorSync()
-    }
-
-    private fun startVendorSync() {
-        // 1. Sync orders for this specific restaurant
-        viewModelScope.launch {
-            orderRepository.syncOrdersByVendor(restaurantId).collect()
-        }
-
-        // 2. Sync menu items for this specific restaurant (to monitor stock levels)
-        viewModelScope.launch {
-            menuRepository.syncMenuItemsByRestaurant(restaurantId).collect()
-        }
-    }
+    private val vendorId = "res_1"
 
     private fun isSameDay(timestampMillis: Long, calendar: Calendar): Boolean {
         val orderCal = Calendar.getInstance().apply { timeInMillis = timestampMillis }

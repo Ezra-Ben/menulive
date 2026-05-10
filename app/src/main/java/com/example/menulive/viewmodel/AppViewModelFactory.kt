@@ -8,7 +8,7 @@ import com.example.menulive.viewmodel.customer.cart.CartViewModel
 import com.example.menulive.viewmodel.customer.home.HomeViewModel
 import com.example.menulive.viewmodel.customer.home.MenuItemViewModel
 import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
-import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
+import com.example.menulive.viewmodel.customer.orders.OrderViewModel
 import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
 import com.example.menulive.viewmodel.location.LocationViewModel

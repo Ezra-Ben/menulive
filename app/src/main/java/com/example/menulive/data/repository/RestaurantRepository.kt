@@ -35,7 +35,7 @@ class RestaurantRepository(
                     close(error)
                     return@addSnapshotListener
                 }
-                
+
                 // Move ALL processing to background scope to keep UI responsive
                 externalScope.launch {
                     snapshot?.documents?.forEach { doc ->
@@ -59,7 +59,7 @@ class RestaurantRepository(
                     close(error)
                     return@addSnapshotListener
                 }
-                
+
                 externalScope.launch {
                     snapshot?.documents?.forEach { doc ->
                         doc.data?.toCategory()?.let { category ->
@@ -79,7 +79,7 @@ class RestaurantRepository(
             .document(restaurant.restaurantId)
             .set(restaurant.toFirestoreMap())
             .await()
-        
+
         restaurantDao.insertRestaurant(restaurant)
     }
 
@@ -88,7 +88,7 @@ class RestaurantRepository(
             .document(restaurant.restaurantId)
             .delete()
             .await()
-        
+
         restaurantDao.deleteRestaurant(restaurant)
     }
 
@@ -100,5 +100,18 @@ class RestaurantRepository(
                 .await()
         }
         categoryDao.insertCategories(categories)
+    }
+    suspend fun insertCategories(categories: List<Category>) = categoryDao.insertCategories(categories)
+
+    fun getRestaurantsByIds(ids: List<String>): Flow<List<Restaurant>> {
+        return restaurantDao.getRestaurantsByIds(ids)
+    }
+
+    fun getRestaurantByOwnerUserId(ownerUserId: String): Flow<Restaurant?> {
+        return restaurantDao.getRestaurantByOwnerUserId(ownerUserId)
+    }
+
+    suspend fun updateRestaurant(restaurant: Restaurant) {
+        restaurantDao.updateRestaurant(restaurant)
     }
 }

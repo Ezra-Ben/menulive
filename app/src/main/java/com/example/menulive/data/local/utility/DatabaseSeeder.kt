@@ -5,6 +5,7 @@ import com.example.menulive.data.local.AppDatabase
 import com.example.menulive.data.model.Category
 import com.example.menulive.data.model.MenuItem
 import com.example.menulive.data.model.Order
+import com.example.menulive.data.model.OrderItem
 import com.example.menulive.data.model.Restaurant
 import com.example.menulive.data.model.User
 import com.google.gson.Gson
@@ -18,7 +19,8 @@ class DatabaseSeeder(private val context: Context) {
         val categories: List<Category>,
         val restaurants: List<Restaurant>,
         val menuItems: List<MenuItem>,
-        val orders: List<Order>
+        val orders: List<Order>,
+        val orderItems: List<OrderItem> = emptyList()
     )
 
     suspend fun seed(database: AppDatabase) {
@@ -59,5 +61,7 @@ class DatabaseSeeder(private val context: Context) {
         seedData.orders.forEach {
             database.orderDao().insertOrder(it)
         }
+        if (seedData.orderItems.isNotEmpty()) {
+            database.orderItemDao().insertOrderItems(seedData.orderItems)
     }
-}
+}}
