@@ -14,9 +14,9 @@ import com.example.menulive.viewmodel.customer.home.HomeViewModel
 import com.example.menulive.viewmodel.customer.home.MenuItemViewModel
 import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
 import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
-import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
 import com.example.menulive.viewmodel.location.LocationViewModel
+import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 
 class AppViewModelFactory(
@@ -25,9 +25,9 @@ class AppViewModelFactory(
     private val orderRepo: OrderRepository,
     private val restaurantRepo: RestaurantRepository,
     private val cartRepo: CartRepository,
+    private val locationRepo: LocationRepository,
     private val userId: String? = null,
-    private val restaurantId: String? = null,
-    private val locationRepo: LocationRepository
+    private val restaurantId: String? = null
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -77,8 +77,10 @@ class AppViewModelFactory(
 
             modelClass.isAssignableFrom(VendorDashboardViewModel::class.java) ->
                 VendorDashboardViewModel(
+                    vendorUserId = requireId(userId, "vendorUserId"),
                     orderRepository = orderRepo,
-                    menuRepository = menuRepo
+                    menuRepository = menuRepo,
+                    restaurantRepository = restaurantRepo
                 )
 
             modelClass.isAssignableFrom(LocationViewModel::class.java) ->
@@ -86,7 +88,6 @@ class AppViewModelFactory(
                     locationRepository = locationRepo,
                     userRepository = userRepo
                 )
-
 
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         } as T

@@ -17,4 +17,8 @@ interface RestaurantDao {
 
     @Delete
     suspend fun deleteRestaurant(restaurant: Restaurant)
+
+    @Query("SELECT * FROM restaurants WHERE ownerUserId = :ownerUserId LIMIT 1")
+    fun getRestaurantByOwner(ownerUserId: String): Flow<Restaurant?>
+
 }

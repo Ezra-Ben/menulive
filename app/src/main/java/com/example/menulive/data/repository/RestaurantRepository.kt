@@ -15,6 +15,10 @@ class RestaurantRepository(
 
     fun getRestaurantById(id: String): Flow<Restaurant?> = restaurantDao.getRestaurantById(id)
 
+    fun getRestaurantByOwner(ownerUserId: String): Flow<Restaurant?> {
+        return restaurantDao.getRestaurantByOwner(ownerUserId)
+    }
+
     suspend fun insertRestaurant(restaurant: Restaurant) = restaurantDao.insertRestaurant(restaurant)
 
     suspend fun deleteRestaurant(restaurant: Restaurant) = restaurantDao.deleteRestaurant(restaurant)

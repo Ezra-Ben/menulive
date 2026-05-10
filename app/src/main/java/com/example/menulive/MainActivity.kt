@@ -38,6 +38,7 @@ import com.example.menulive.ui.vendor.components.profile.EditProfileScreen as Ve
 import com.example.menulive.viewmodel.auth.AuthNavEvent
 import com.example.menulive.viewmodel.auth.AuthViewModel
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
+import com.example.menulive.ui.vendor.components.dashboard.CreateRestaurantScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -206,9 +207,25 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // Vendor Screens
+                        composable("vendor_create_restaurant/{vendorUserId}") { backStackEntry ->
+                            val vendorUserId = backStackEntry.arguments?.getString("vendorUserId") ?: ""
+                            CreateRestaurantScreen(
+                                vendorUserId = vendorUserId,
+                                onRestaurantSaved = {
+                                    navController.navigate(Vendor.Menu.route) {
+                                        popUpTo(Vendor.Dashboard.route) { inclusive = false }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            )
+                        }
                         composable(Vendor.Dashboard.route) {
-                            VendorDashboardScreen()
+                            VendorDashboardScreen(
+                                vendorUserId = currentUserId,
+                                onCreateRestaurantClick = {
+                                    navController.navigate("vendor_create_restaurant/$currentUserId")
+                                }
+                            )
                         }
 
                         composable(Vendor.Menu.route) {

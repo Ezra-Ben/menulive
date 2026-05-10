@@ -6,6 +6,14 @@
       "email": "john@example.com",
       "phoneNumber": "+256700123456",
       "role": "CUSTOMER"
+    },
+    {
+      "userId": "vendor_3",
+      "fullName": "Vendor Test",
+      "email": "vendor@test.com",
+      "phoneNumber": "+256700999999",
+      "password": "123456",
+      "role": "VENDOR"
     }
   ],
 
