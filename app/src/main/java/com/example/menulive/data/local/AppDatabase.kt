@@ -19,7 +19,9 @@ import kotlinx.coroutines.launch
         Restaurant::class,
         MenuItem::class,
         CartItem::class,
+        Cart::class,
         Order::class,
+        OrderItem::class,
         AvailabilityUpdate::class,
         Category::class
     ],
@@ -32,8 +34,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun restaurantDao(): RestaurantDao
     abstract fun menuItemDao(): MenuItemDao
     abstract fun categoryDao(): CategoryDao
-    abstract fun cartItemDao(): CartItemDao
+
     abstract fun orderDao(): OrderDao
+
+    abstract fun cartDao(): CartDao
+
+    abstract fun cartItemDao(): CartItemDao
+
+    abstract fun orderItemDao(): OrderItemDao
 
     abstract fun availabilityUpdateDao(): AvailabilityUpdateDao
 
@@ -47,7 +55,10 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "menu_live_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
+
                 INSTANCE = instance
 
                 scope.launch(Dispatchers.IO) {

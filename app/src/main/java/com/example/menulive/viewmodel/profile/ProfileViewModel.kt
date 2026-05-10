@@ -1,13 +1,10 @@
-package com.example.menulive.viewmodel.customer.profile
+package com.example.menulive.viewmodel.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.User
 import com.example.menulive.data.repository.UserRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 data class ProfileUiState(
@@ -29,6 +26,10 @@ class ProfileViewModel(
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     init {
+        // Start real-time sync for this user's profile to keep local cache updated
+        viewModelScope.launch {
+            userRepository.syncUser(userId).collect()
+        }
         loadProfileData()
     }
 

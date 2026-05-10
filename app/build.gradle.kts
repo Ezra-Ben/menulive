@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.devtools.ksp)
+    alias(libs.plugins.google.maps.secrets)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -42,6 +44,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -55,6 +58,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.splashscreen)
 
     // Jetpack Compose
     implementation(platform(libs.androidx.compose.bom))
@@ -64,6 +68,20 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation("io.coil-kt:coil-compose:2.6.0")
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.auth)
+
+    // Google Maps & Auth
+    implementation(libs.google.maps)
+    implementation(libs.maps.compose)
+    implementation(libs.google.places)
+    implementation(libs.play.services.location)
+    implementation(libs.play.services.auth) // Added for Google Sign-In
+    implementation(libs.accompanist.permissions)
 
     // Room Database
     implementation(libs.androidx.room.runtime)

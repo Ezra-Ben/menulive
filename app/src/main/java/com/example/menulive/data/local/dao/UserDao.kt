@@ -14,6 +14,9 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE userId = :userId")
     fun getUserById(userId: String): Flow<User?>
 
+    @Query("SELECT * FROM users WHERE phoneNumber = :phone LIMIT 1")
+    suspend fun getUserByPhone(phone: String): User?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUser(user: User)
 
@@ -22,4 +25,10 @@ interface UserDao {
 
     @Delete
     suspend fun deleteUser(user: User)
+
+    @Query("UPDATE users SET latitude = :lat, longitude = :lng, savedAddress = :address WHERE userId = :userId")
+    suspend fun updateLocation(userId: String, lat: Double, lng: Double, address: String)
+
+    @Query("SELECT COUNT(*) FROM users")
+    suspend fun count(): Int
 }

@@ -14,6 +14,8 @@ data class User(
     val role: UserRole = UserRole.CUSTOMER,
     val profilePhotoUrl: String? = null,
     val savedAddress: String? = null,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
     val createdAt: Date = Date()
 )
 

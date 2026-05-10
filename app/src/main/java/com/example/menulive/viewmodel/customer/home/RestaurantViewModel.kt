@@ -1,18 +1,14 @@
 package com.example.menulive.viewmodel.customer.home
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.Category
 import com.example.menulive.data.model.MenuItem
 import com.example.menulive.data.model.Restaurant
 import com.example.menulive.data.repository.MenuRepository
 import com.example.menulive.data.repository.RestaurantRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 data class RestaurantUiState(
     val restaurant: Restaurant? = null,
@@ -35,6 +31,14 @@ class RestaurantViewModel(
 ) : ViewModel() {
 
     private val selectedCategoryId = MutableStateFlow<Int?>(null)
+
+    init {
+        // Real-time sync for THIS SPECIFIC restaurant's menu items
+        // This ensures the user sees the latest availability while browsing.
+        viewModelScope.launch {
+            menuRepository.syncMenuItemsByRestaurant(restaurantId).collect()
+        }
+    }
 
     val uiState: StateFlow<RestaurantUiState> = combine(
         restaurantRepository.getRestaurantById(restaurantId),
@@ -61,18 +65,3 @@ class RestaurantViewModel(
         selectedCategoryId.value = if (selectedCategoryId.value == categoryId) null else categoryId
     }
 }
-
-class RestaurantViewModelFactory(
-    private val restaurantId: String,
-    private val restaurantRepository: RestaurantRepository,
-    private val menuRepository: MenuRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(RestaurantViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return RestaurantViewModel(restaurantId, restaurantRepository, menuRepository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
-}
-

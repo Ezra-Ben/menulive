@@ -6,8 +6,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CartItemDao {
-    @Query("SELECT * FROM cart_items WHERE customerId = :customerId")
-    fun getCartItemsByCustomer(customerId: String): Flow<List<CartItem>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCartItem(cartItem: CartItem)
@@ -18,6 +16,4 @@ interface CartItemDao {
     @Delete
     suspend fun deleteCartItem(cartItem: CartItem)
 
-    @Query("DELETE FROM cart_items WHERE customerId = :customerId")
-    suspend fun clearCart(customerId: String)
 }

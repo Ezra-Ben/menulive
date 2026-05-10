@@ -1,6 +1,7 @@
-package com.example.menulive.ui.customer
+package com.example.menulive.ui.vendor.components.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,11 +28,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
+import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,9 +42,9 @@ import com.example.menulive.viewmodel.rememberAppViewModelFactory
 fun EditProfileScreen(
     modifier: Modifier = Modifier,
     navController: NavController,
-    userId: String = "user_1",
+    vendorId: String,
 ) {
-    val appFactory = rememberAppViewModelFactory(customerId = userId)
+    val appFactory = rememberAppViewModelFactory(userId = vendorId)
     val viewModel: ProfileViewModel = viewModel(factory = appFactory)
     val uiState by viewModel.uiState.collectAsState()
 
@@ -126,4 +130,3 @@ fun EditProfileScreen(
         }
     }
 }
-

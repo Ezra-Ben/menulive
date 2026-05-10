@@ -1,25 +1,147 @@
 package com.example.menulive.data.repository
 
 import com.example.menulive.data.local.dao.OrderDao
+import com.example.menulive.data.local.dao.OrderItemDao
+import com.example.menulive.data.mapper.toFirestoreMap
+import com.example.menulive.data.mapper.toOrder
 import com.example.menulive.data.model.Order
+import com.example.menulive.data.model.OrderItem
 import com.example.menulive.data.model.OrderStatus
+import com.example.menulive.data.model.StatusUpdate
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import java.util.Date
 
-class OrderRepository(private val orderDao: OrderDao) {
-    val allOrders: Flow<List<Order>> = orderDao.getAllOrders()
+class OrderRepository(
+    private val orderDao: OrderDao,
+    private val orderItemDao: OrderItemDao,
+    private val firestore: FirebaseFirestore,
+    private val externalScope: CoroutineScope
+) {
 
-    fun getOrdersByUser(userId: String): Flow<List<Order>> = orderDao.getOrdersByUser(userId)
+    /**
+     * Start listening to Firestore changes for a specific user.
+     */
+    fun syncOrdersByUser(userId: String): Flow<Unit> = callbackFlow {
+        val registration = firestore.collection("orders")
+            .whereEqualTo("customerId", userId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
 
-    fun getOrdersByRestaurant(restaurantId: String): Flow<List<Order>> = orderDao.getOrdersByRestaurant(restaurantId)
+                externalScope.launch {
+                    snapshot?.documents?.forEach { doc ->
+                        doc.data?.toOrder()?.let { order ->
+                            orderDao.insertOrder(order)
+                        }
+                    }
+                }
+                trySend(Unit)
+            }
+        awaitClose { registration.remove() }
+    }
 
-    fun getOrderById(id: String): Flow<Order?> = orderDao.getOrderById(id)
+    /**
+     * Start listening to Firestore changes for a vendor (restaurant).
+     */
+    fun syncOrdersByVendor(restaurantId: String): Flow<Unit> = callbackFlow {
+        val registration = firestore.collection("orders")
+            .whereEqualTo("restaurantId", restaurantId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
 
-    suspend fun placeOrder(order: Order) = orderDao.insertOrder(order)
+                externalScope.launch {
+                    snapshot?.documents?.forEach { doc ->
+                        doc.data?.toOrder()?.let { order ->
+                            orderDao.insertOrder(order)
+                        }
+                    }
+                }
+                trySend(Unit)
+            }
+        awaitClose { registration.remove() }
+    }
 
-    suspend fun updateOrder(order: Order) = orderDao.updateOrder(order)
+    fun getOrdersByUser(userId: String): Flow<List<Order>> {
+        return orderDao.getOrdersByCustomer(userId)
+    }
 
-    suspend fun updateOrderStatus(orderId: String, status: OrderStatus) = 
-        orderDao.updateOrderStatus(orderId, status)
+    fun getOrdersByVendor(restaurantId: String): Flow<List<Order>> {
+        return orderDao.getOrdersByRestaurant(restaurantId)
+    }
 
-    suspend fun deleteOrder(order: Order) = orderDao.deleteOrder(order)
+    fun getOrderById(orderId: String): Flow<Order?> {
+        return orderDao.getOrderById(orderId)
+    }
+
+    fun getOrderItems(orderId: String): Flow<List<OrderItem>> {
+        return orderItemDao.getOrderItems(orderId)
+    }
+
+    suspend fun placeOrder(order: Order, items: List<OrderItem>) {
+        // 1. Write to Firestore first (Source of Truth)
+        firestore.collection("orders")
+            .document(order.orderId)
+            .set(order.toFirestoreMap())
+            .await()
+
+        // 2. Local update
+        orderDao.insertOrder(order)
+        orderItemDao.insertOrderItems(items)
+    }
+
+    suspend fun updateOrderStatus(
+        orderId: String,
+        newStatus: OrderStatus,
+        currentHistory: List<StatusUpdate>
+    ) {
+        val updatedHistory = currentHistory + StatusUpdate(newStatus, Date())
+        
+        // Update Firestore
+        firestore.collection("orders").document(orderId)
+            .update("orderStatus", newStatus, "statusHistory", updatedHistory)
+            .await()
+
+        // Update Local
+        orderDao.updateOrderStatus(orderId, newStatus, updatedHistory)
+    }
+
+    suspend fun updateDeliveryPerson(
+        orderId: String,
+        deliveryPersonId: String,
+        deliveryPersonName: String,
+        deliveryPersonPhone: String
+    ) {
+        // Update Firestore would be here too
+        orderDao.updateDeliveryPerson(
+            orderId,
+            deliveryPersonId,
+            deliveryPersonName,
+            deliveryPersonPhone
+        )
+    }
+
+    suspend fun completeOrder(orderId: String, currentHistory: List<StatusUpdate>) {
+        val updatedHistory = currentHistory + StatusUpdate(OrderStatus.COMPLETED, Date())
+        orderDao.completeOrder(orderId, OrderStatus.COMPLETED, Date(), updatedHistory)
+    }
+
+    suspend fun rejectOrder(orderId: String, currentHistory: List<StatusUpdate>) {
+        val updatedHistory = currentHistory + StatusUpdate(OrderStatus.REJECTED, Date())
+        orderDao.updateOrderStatus(orderId, OrderStatus.REJECTED, updatedHistory)
+    }
+
+    fun getOrderItemsByRestaurant(restaurantId: String): Flow<List<OrderItem>> {
+        return orderItemDao.getOrderItemsByRestaurant(restaurantId)
+    }
 }

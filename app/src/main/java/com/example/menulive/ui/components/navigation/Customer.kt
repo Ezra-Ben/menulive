@@ -6,41 +6,45 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.menulive.ui.components.navigation.util.NavDestination
 
-sealed class Screen(
-    val route: String,
-    val label: String,
-    val icon: ImageVector
-) {
-
-    object Home : Screen(
+sealed class Customer(
+    override val route: String,
+    override val label: String? = null,
+    override val icon: ImageVector? = null
+) : NavDestination {
+    object Home : Customer(
         route = "home",
         label = "Home",
         icon = Icons.Default.Home
     )
 
-    object Search : Screen(
+    object Search : Customer(
         route = "search",
         label = "Search",
         icon = Icons.Default.Search
     )
 
-    object Orders : Screen(
+    object Orders : Customer(
         route = "orders",
         label = "Orders",
         icon = Icons.Default.ShoppingBag
     )
 
-    object Profile : Screen(
+    object Profile : Customer(
         route = "profile",
         label = "Profile",
         icon = Icons.Default.Person
     )
+
+    object Restaurant : Customer(route = "restaurant/{restaurantId}")
+    object MenuItem : Customer(route = "menu_item/{itemId}")
+    object EditProfile: Customer(route = "edit_profile/{customerId}")
 }
 
-val navItems = listOf(
-    Screen.Home,
-    Screen.Search,
-    Screen.Orders,
-    Screen.Profile
+val customerNavItems = listOf(
+    Customer.Home,
+    Customer.Search,
+    Customer.Orders,
+    Customer.Profile
 )
