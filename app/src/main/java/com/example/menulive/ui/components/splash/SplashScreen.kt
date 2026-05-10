@@ -48,7 +48,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Find food that's actually available",
+                text = "Find food that's actually available!",
                 color = Color.White.copy(alpha = 0.9f),
                 fontSize = 16.sp
             )

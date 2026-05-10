@@ -47,6 +47,7 @@ val onboardingPages = listOf(
     )
 )
 
+
 @Composable
 fun OnboardingScreen(
     onFinished: () -> Unit

@@ -9,8 +9,6 @@ import java.util.UUID
 
 class CartRepository(private val cartDao: CartDao,    private val cartItemDao: CartItemDao) {
 
-
-
     suspend fun getOrCreateCart(customerId: String, restaurantId: String): Cart {
         return cartDao.getCartByCustomerAndRestaurant(customerId, restaurantId) ?: run {
             val newCart = Cart(
