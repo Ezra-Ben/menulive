@@ -17,6 +17,7 @@ import com.example.menulive.viewmodel.customer.orders.OrderHistoryViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
 import com.example.menulive.viewmodel.location.LocationViewModel
 import com.example.menulive.viewmodel.profile.ProfileViewModel
+import com.example.menulive.viewmodel.vendor.MenuViewModel
 import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 
 class AppViewModelFactory(
@@ -35,7 +36,7 @@ class AppViewModelFactory(
         return when {
 
             modelClass.isAssignableFrom(AuthViewModel::class.java) ->
-                AuthViewModel(userRepo)
+                AuthViewModel(userRepo, restaurantRepo)
 
             modelClass.isAssignableFrom(HomeViewModel::class.java) ->
                 HomeViewModel(
@@ -81,6 +82,12 @@ class AppViewModelFactory(
                     orderRepository = orderRepo,
                     menuRepository = menuRepo,
                     restaurantRepository = restaurantRepo
+                )
+
+            modelClass.isAssignableFrom(MenuViewModel::class.java) ->
+                MenuViewModel(
+                    menuRepository = menuRepo,
+                    restaurantId = requireId(restaurantId, "restaurantId")
                 )
 
             modelClass.isAssignableFrom(LocationViewModel::class.java) ->

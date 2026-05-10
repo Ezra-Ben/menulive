@@ -22,7 +22,7 @@ import java.util.UUID
 @Composable
 fun CreateRestaurantScreen(
     vendorUserId: String,
-    onRestaurantSaved: () -> Unit
+    onRestaurantSaved: (String) -> Unit
 ) {
     val context = LocalContext.current
     val repository = remember { AppContainer.getRestaurantRepository(context) }
@@ -142,7 +142,7 @@ fun CreateRestaurantScreen(
 
                 scope.launch {
                     repository.insertRestaurant(restaurant)
-                    onRestaurantSaved()
+                    onRestaurantSaved(restaurant.restaurantId)
                 }
             },
             modifier = Modifier.fillMaxWidth(),

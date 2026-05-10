@@ -1,6 +1,7 @@
 package com.example.menulive.ui.customer.components.home.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -32,25 +33,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.example.menulive.ui.customer.components.home.MenuItemCard
 import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
-import androidx.compose.runtime.collectAsState
-import androidx.core.net.toUri
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun RestaurantScreen(
@@ -86,33 +83,17 @@ fun RestaurantScreen(
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
 
+            // Header image
             item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
                 ) {
-                    val imageModel = remember(restaurant.imageUrl) {
-                        when {
-                            restaurant.imageUrl.startsWith("content://") ||
-                                    restaurant.imageUrl.startsWith("file://") -> {
-                                restaurant.imageUrl.toUri()
-                            }
-
-                            else -> {
-                                val resId = context.resources.getIdentifier(
-                                    restaurant.imageUrl,
-                                    "drawable",
-                                    context.packageName
-                                )
-                                if (resId != 0) resId else null
-                            }
-                        }
-                    }
-
-                    if (imageModel != null) {
-                        AsyncImage(
-                            model = imageModel,
+                    val imageResId = context.resources.getIdentifier(restaurant.imageUrl, "drawable", context.packageName)
+                    if (imageResId != 0) {
+                        Image(
+                            painter = painterResource(id = imageResId),
                             contentDescription = "Restaurant header",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
@@ -131,7 +112,6 @@ fun RestaurantScreen(
                             )
                         }
                     }
-
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -144,7 +124,6 @@ fun RestaurantScreen(
                                 )
                             )
                     )
-
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier
@@ -164,6 +143,7 @@ fun RestaurantScreen(
                 }
             }
 
+            // Restaurant info
             item {
                 Column(
                     modifier = Modifier
@@ -177,9 +157,7 @@ fun RestaurantScreen(
                         fontSize = 24.sp,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-
                     Spacer(modifier = Modifier.height(8.dp))
-
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -198,7 +176,6 @@ fun RestaurantScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 Icons.Default.LocationOn,
@@ -214,9 +191,7 @@ fun RestaurantScreen(
                             )
                         }
                     }
-
                     Spacer(modifier = Modifier.height(8.dp))
-
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Outlined.Schedule,
@@ -241,6 +216,7 @@ fun RestaurantScreen(
                 }
             }
 
+            // Category filter chips
             item {
                 Row(
                     modifier = Modifier
@@ -251,7 +227,6 @@ fun RestaurantScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val allSelected = uiState.selectedCategoryId == null
-
                     FilterChip(
                         selected = allSelected,
                         onClick = { viewModel.selectCategory(null) },
@@ -277,7 +252,6 @@ fun RestaurantScreen(
 
                     categoryOptions.forEach { category ->
                         val isSelected = uiState.selectedCategoryId == category.id
-
                         FilterChip(
                             selected = isSelected,
                             onClick = { viewModel.selectCategory(category.id) },
@@ -304,6 +278,7 @@ fun RestaurantScreen(
                 }
             }
 
+            // Food items
             items(filteredItems) { menuItem ->
                 MenuItemCard(
                     menuItem = menuItem,
@@ -317,11 +292,13 @@ fun RestaurantScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
+            // Bottom spacing
             item {
                 Spacer(modifier = Modifier.height(80.dp))
             }
         }
 
+        // Order button
         Button(
             onClick = {
                 Toast.makeText(context, "Order summary coming soon", Toast.LENGTH_SHORT).show()

@@ -12,13 +12,12 @@ interface RestaurantDao {
     @Query("SELECT * FROM restaurants WHERE restaurantId = :id")
     fun getRestaurantById(id: String): Flow<Restaurant?>
 
+    @Query("SELECT * FROM restaurants WHERE ownerUserId = :ownerUserId LIMIT 1")
+    fun getRestaurantByOwner(ownerUserId: String): Flow<Restaurant?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRestaurant(restaurant: Restaurant)
 
     @Delete
     suspend fun deleteRestaurant(restaurant: Restaurant)
-
-    @Query("SELECT * FROM restaurants WHERE ownerUserId = :ownerUserId LIMIT 1")
-    fun getRestaurantByOwner(ownerUserId: String): Flow<Restaurant?>
-
 }

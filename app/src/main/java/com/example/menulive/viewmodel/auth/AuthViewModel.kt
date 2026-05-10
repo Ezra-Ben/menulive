@@ -14,12 +14,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.example.menulive.data.repository.RestaurantRepository
+
 
 data class AuthUiState(
     val currentUser: User? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
-    val isAuthenticated: Boolean = false
+    val isAuthenticated: Boolean = false,
+    val vendorRestaurantId: String? = null
 )
 enum class AuthNavEvent {
     HOME,
@@ -27,17 +30,19 @@ enum class AuthNavEvent {
     ENABLE_LOCATION
 }
 
-class AuthViewModel(private val userRepository: UserRepository) : ViewModel() {
+class AuthViewModel(private val userRepository: UserRepository,private val restaurantRepository: RestaurantRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
-
+    private suspend fun loadVendorRestaurantId(ownerUserId: String) {
+        val restaurant = restaurantRepository.getRestaurantByOwnerId(ownerUserId)
+        _uiState.value = _uiState.value.copy(vendorRestaurantId = restaurant?.restaurantId)
+    }
     fun signIn(phoneNumber: String, password: String) {
         if (phoneNumber.isBlank() || password.isBlank()) {
             _uiState.value = _uiState.value.copy(error = "Please fill all fields")
             return
         }
-
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             val user = userRepository.getUserByPhone(phoneNumber)
@@ -47,6 +52,9 @@ class AuthViewModel(private val userRepository: UserRepository) : ViewModel() {
                     isAuthenticated = true,
                     isLoading = false
                 )
+                if (user.role == UserRole.VENDOR) {
+                    loadVendorRestaurantId(user.userId)
+                }
             } else {
                 _uiState.value = _uiState.value.copy(
                     error = "Invalid phone number or password",
@@ -61,10 +69,9 @@ class AuthViewModel(private val userRepository: UserRepository) : ViewModel() {
             _uiState.value = _uiState.value.copy(error = "Please fill all required fields")
             return
         }
-
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            
+
             val existingUser = userRepository.getUserByPhone(phoneNumber)
             if (existingUser != null) {
                 _uiState.value = _uiState.value.copy(
@@ -88,9 +95,11 @@ class AuthViewModel(private val userRepository: UserRepository) : ViewModel() {
                 isAuthenticated = true,
                 isLoading = false
             )
+            if (newUser.role == UserRole.VENDOR) {
+                loadVendorRestaurantId(newUser.userId)
+            }
         }
     }
-
     fun getPostSignInEvent(role: UserRole): AuthNavEvent {
         return if (role == UserRole.VENDOR) {
             AuthNavEvent.VENDOR_DASHBOARD

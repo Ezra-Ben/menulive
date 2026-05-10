@@ -15,6 +15,21 @@
       "password": "123456",
       "role": "VENDOR"
     }
+  ,
+    {
+      "userId": "vendor_1",
+      "fullName": "Chicken Palace Owner",
+      "email": "vendor1@example.com",
+      "phoneNumber": "+256700111111",
+      "role": "VENDOR"
+    },
+    {
+      "userId": "vendor_2",
+      "fullName": "African Delights Owner",
+      "email": "vendor2@example.com",
+      "phoneNumber": "+256700222222",
+      "role": "VENDOR"
+    }
   ],
 
   "categories": [
