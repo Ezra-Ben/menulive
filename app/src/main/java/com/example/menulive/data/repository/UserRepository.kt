@@ -10,21 +10,14 @@ class UserRepository(private val userDao: UserDao) {
 
     fun getUser(userId: String): Flow<User?> = userDao.getUserById(userId)
 
+    suspend fun getUserByPhone(phoneNumber: String): User? = userDao.getUserByPhone(phoneNumber)
+
     suspend fun saveUser(user: User) = userDao.insertUser(user)
 
     suspend fun updateUser(user: User) = userDao.updateUser(user)
 
-
-    fun isUserCustomer(userId: String): Flow<Boolean> {
-        return userDao.getUserById(userId).map { user ->
-            user?.role == UserRole.CUSTOMER
-        }
+    suspend fun updateUserLocation(userId: String, lat: Double, lng: Double, address: String) {
+        userDao.updateLocation(userId, lat, lng, address)
     }
 
-
-    fun isUserVendor(userId: String): Flow<Boolean> {
-        return userDao.getUserById(userId).map { user ->
-            user?.role == UserRole.VENDOR
-        }
-    }
 }

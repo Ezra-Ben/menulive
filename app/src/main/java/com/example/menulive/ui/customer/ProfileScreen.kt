@@ -19,26 +19,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.menulive.data.model.User
 import com.example.menulive.ui.customer.components.profile.ProfileMenuItemData
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
-import com.example.menulive.ui.theme.MenuLiveTheme
-import com.example.menulive.viewmodel.customer.profile.ProfileViewModel
+import com.example.menulive.viewmodel.profile.ProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
-    userId: String = "user_1",
+    customerId: String,
     onEditProfile: () -> Unit = {},
-    viewModel: ProfileViewModel = run {
-        val appFactory = rememberAppViewModelFactory(customerId = userId)
-        viewModel(factory = appFactory)
-    }
+    onSavedAddressesClick: () -> Unit = {},
+    onLogout: () -> Unit = {},
+    viewModel: ProfileViewModel = viewModel(factory = rememberAppViewModelFactory(userId = customerId))
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val menuItems = remember {
@@ -51,25 +48,21 @@ fun ProfileScreen(
         )
     }
 
-    // Using Box to layer the TopAppBar over the scrolling content
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp),
-            // contentPadding ensures the first item starts below the TopAppBar
             contentPadding = PaddingValues(top = 64.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // User Info Card
             uiState.user?.let { user ->
                 item {
                     UserInfoCard(user)
                 }
             }
 
-            // Menu List
             itemsIndexed(menuItems) { _, menuItem ->
                 ProfileMenuItem(
                     item = menuItem,
@@ -82,18 +75,18 @@ fun ProfileScreen(
                         }
                     } else null,
                     onClick = {
-                        if (menuItem.label == "Edit Profile") {
-                            onEditProfile()
+                        when (menuItem.label) {
+                            "Edit Profile" -> onEditProfile()
+                            "Saved Addresses" -> onSavedAddressesClick()
                         }
                     }
                 )
             }
 
-            // Logout Button
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = { /* TODO: Logout */ },
+                    onClick = onLogout,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -107,7 +100,6 @@ fun ProfileScreen(
                 }
             }
 
-            // Footer
             item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
@@ -118,10 +110,8 @@ fun ProfileScreen(
             }
         }
 
-        // Fixed Header at the top
         CenterAlignedTopAppBar(
             title = { Text("Profile", fontWeight = FontWeight.Bold) },
-            // MainActivity's Scaffold already handles status bar padding
             windowInsets = WindowInsets(0) 
         )
     }
@@ -143,12 +133,9 @@ fun UserInfoCard(user: User) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
     ) {
         Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Avatar
             Box(
                 modifier = Modifier
                     .size(60.dp)
@@ -165,7 +152,6 @@ fun UserInfoCard(user: User) {
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // Info
             Column {
                 Text(
                     text = user.fullName,
@@ -173,7 +159,7 @@ fun UserInfoCard(user: User) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = user.email,
+                    text = if (user.email.isNotBlank()) user.email else user.phoneNumber,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray
                 )
@@ -222,13 +208,5 @@ fun ProfileMenuItem(
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ProfileScreenPreview() {
-    MenuLiveTheme {
-        ProfileScreen()
     }
 }

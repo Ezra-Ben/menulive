@@ -7,7 +7,7 @@ import com.example.menulive.data.AppContainer
 
 @Composable
 fun rememberAppViewModelFactory(
-    customerId: String? = null,
+    userId: String? = null,
     restaurantId: String? = null
 ): AppViewModelFactory {
     val context = LocalContext.current
@@ -16,16 +16,18 @@ fun rememberAppViewModelFactory(
     val orderRepository = remember(context) { AppContainer.getOrderRepository(context) }
     val restaurantRepository = remember(context) { AppContainer.getRestaurantRepository(context) }
     val cartRepository = remember(context) { AppContainer.getCartRepository(context) }
+    val locationRepository = remember(context) { AppContainer.getLocationRepository(context) }
 
-    return remember(customerId, restaurantId) {
+    return remember(userId, restaurantId) {
         AppViewModelFactory(
             menuRepo = menuRepository,
             userRepo = userRepository,
             orderRepo = orderRepository,
             restaurantRepo = restaurantRepository,
             cartRepo = cartRepository,
-            customerId = customerId,
-            restaurantId = restaurantId
+            userId = userId,
+            restaurantId = restaurantId,
+            locationRepo = locationRepository
         )
     }
 }

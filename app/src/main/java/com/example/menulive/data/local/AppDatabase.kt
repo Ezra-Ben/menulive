@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
         AvailabilityUpdate::class,
         Category::class
     ],
-    version = 1,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -47,7 +47,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "menu_live_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
 
                 scope.launch(Dispatchers.IO) {
