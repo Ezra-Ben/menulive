@@ -14,6 +14,9 @@ interface RestaurantDao {
 
     @Query("SELECT * FROM restaurants WHERE ownerUserId = :ownerUserId LIMIT 1")
     fun getRestaurantByOwner(ownerUserId: String): Flow<Restaurant?>
+    
+    @Query("SELECT * FROM restaurants WHERE restaurantId IN (:ids)")
+    fun getRestaurantsByIds(ids: List<String>): Flow<List<Restaurant>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRestaurant(restaurant: Restaurant)

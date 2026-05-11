@@ -31,14 +31,12 @@
       "role": "VENDOR"
     }
   ],
-
   "categories": [
     {"id": 1, "name": "Main Food", "icon": "🍲"},
     {"id": 2, "name": "Fast Food", "icon": "🍔"},
     {"id": 3, "name": "Drinks", "icon": "🥤"},
     {"id": 4, "name": "Snacks", "icon": "🍟"}
   ],
-
   "restaurants": [
     {
       "restaurantId": "res_1",
@@ -71,7 +69,6 @@
       "categories": ["Local Food", "Traditional"]
     }
   ],
-
   "menuItems": [
     {
       "menuItemId": "item_1",
@@ -108,135 +105,81 @@
       "availabilityStatus": "PREPARING",
       "quantityRemaining": 10,
       "isActive": true
-    },
-
-    {
-      "menuItemId": "item_4",
-      "restaurantId": "res_1",
-      "name": "Rolex",
-      "description": "Fresh Ugandan rolex with eggs and vegetables.",
-      "categoryId": 2,
-      "imageUrl": "rolex",
-      "price": 7000.0,
-      "availabilityStatus": "AVAILABLE",
-      "quantityRemaining": 3,
-      "isActive": true
-    },
-    {
-      "menuItemId": "item_5",
-      "restaurantId": "res_1",
-      "name": "Pilau",
-      "description": "Spiced pilau rice with beef.",
-      "categoryId": 1,
-      "imageUrl": "rice",
-      "price": 12000.0,
-      "availabilityStatus": "AVAILABLE",
-      "quantityRemaining": 2,
-      "isActive": true
-    },
-    {
-      "menuItemId": "item_6",
-      "restaurantId": "res_1",
-      "name": "Chapati",
-      "description": "Soft homemade chapati.",
-      "categoryId": 4,
-      "imageUrl": "chicken",
-      "price": 2000.0,
-      "availabilityStatus": "AVAILABLE",
-      "quantityRemaining": 15,
-      "isActive": true
     }
   ],
-
   "orders": [
     {
-      "orderId": "#12345",
-      "customerUserId": "user_1",
+      "orderId": "ord_1",
+      "customerId": "user_1",
       "restaurantId": "res_1",
-
-      "items": [
-        {
-          "cartItemId": "cart_1",
-          "customerId": "user_1",
-          "menuItemId": "item_4",
-          "restaurantId": "res_1",
-          "quantity": 2,
-          "unitPrice": 7000.0,
-          "subtotal": 14000.0
-        },
-        {
-          "cartItemId": "cart_2",
-          "customerId": "user_1",
-          "menuItemId": "item_5",
-          "restaurantId": "res_1",
-          "quantity": 1,
-          "unitPrice": 12000.0,
-          "subtotal": 12000.0
-        }
-      ],
-
-      "totalAmount": 25000.0,
-      "pickupTime": null,
-      "paymentMethod": "Mobile Money",
-      "paymentStatus": "PAID",
-      "orderStatus": "PREPARING"
+      "orderStatus": "PREPARING",
+      "orderType": "PICKUP",
+      "placedAt": "Nov 14, 2023 10:00:00 AM",
+      "statusHistory": [
+        {"status": "PENDING", "time": "Nov 14, 2023 9:00:00 AM"},
+        {"status": "CONFIRMED", "time": "Nov 14, 2023 9:30:00 AM"},
+        {"status": "PREPARING", "time": "Nov 14, 2023 10:00:00 AM"}
+      ]
     },
-
     {
-      "orderId": "#12346",
-      "customerUserId": "user_1",
+      "orderId": "ord_2",
+      "customerId": "user_1",
       "restaurantId": "res_2",
-      "items": [],
-      "totalAmount": 32000.0,
-      "pickupTime": null,
-      "paymentMethod": "Cash",
-      "paymentStatus": "PENDING",
-      "orderStatus": "READY"
+      "orderStatus": "READY",
+      "orderType": "DELIVERY",
+      "placedAt": "Nov 14, 2023 11:00:00 AM",
+      "statusHistory": [
+        {"status": "PENDING", "time": "Nov 14, 2023 10:30:00 AM"},
+        {"status": "CONFIRMED", "time": "Nov 14, 2023 10:45:00 AM"},
+        {"status": "READY", "time": "Nov 14, 2023 11:00:00 AM"}
+      ]
     },
-
     {
-      "orderId": "#12347",
-      "customerUserId": "user_1",
+      "orderId": "ord_3",
+      "customerId": "user_1",
       "restaurantId": "res_1",
-
-      "items": [
-        {
-          "cartItemId": "cart_3",
-          "customerId": "user_1",
-          "menuItemId": "item_4",
-          "restaurantId": "res_1",
-          "quantity": 3,
-          "unitPrice": 7000.0,
-          "subtotal": 21000.0
-        },
-        {
-          "cartItemId": "cart_4",
-          "customerId": "user_1",
-          "menuItemId": "item_6",
-          "restaurantId": "res_1",
-          "quantity": 2,
-          "unitPrice": 2000.0,
-          "subtotal": 4000.0
-        }
-      ],
-
-      "totalAmount": 39900.0,
-      "pickupTime": null,
-      "paymentMethod": "Card",
-      "paymentStatus": "PAID",
-      "orderStatus": "CONFIRMED"
-    },
-
-    {
-      "orderId": "#12348",
-      "customerUserId": "user_1",
-      "restaurantId": "res_2",
-      "items": [],
-      "totalAmount": 15000.0,
-      "pickupTime": null,
-      "paymentMethod": "Mobile Money",
-      "paymentStatus": "PAID",
-      "orderStatus": "DISPATCHED"
+      "orderStatus": "COMPLETED",
+      "orderType": "PICKUP",
+      "placedAt": "Nov 13, 2023 9:00:00 AM",
+      "completedAt": "Nov 13, 2023 10:00:00 AM",
+      "statusHistory": [
+        {"status": "PENDING", "time": "Nov 13, 2023 9:00:00 AM"},
+        {"status": "CONFIRMED", "time": "Nov 13, 2023 9:20:00 AM"},
+        {"status": "COMPLETED", "time": "Nov 13, 2023 10:00:00 AM"}
+      ]
     }
-  ]
-}
+  ],
+  "orderItems": [
+    {
+      "orderItemId": "oi_1",
+      "orderId": "ord_1",
+      "menuItemId": "item_1",
+      "name": "Grilled Chicken",
+      "unitPrice": 15000.0,
+      "quantity": 1
+    },
+    {
+      "orderItemId": "oi_2",
+      "orderId": "ord_1",
+      "menuItemId": "item_2",
+      "name": "Rice & Beans",
+      "unitPrice": 8000.0,
+      "quantity": 1
+    },
+    {
+      "orderItemId": "oi_3",
+      "orderId": "ord_2",
+      "menuItemId": "item_2",
+      "name": "Rice & Beans",
+      "unitPrice": 8000.0,
+      "quantity": 2
+    },
+    {
+      "orderItemId": "oi_4",
+      "orderId": "ord_3",
+      "menuItemId": "item_1",
+      "name": "Grilled Chicken",
+      "unitPrice": 15000.0,
+      "quantity": 2
+    }
+  ]}

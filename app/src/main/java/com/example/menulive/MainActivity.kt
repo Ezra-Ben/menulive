@@ -19,6 +19,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.menulive.ui.components.auth.AppScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.menulive.ui.components.auth.EnableLocationScreen
 import com.example.menulive.ui.components.auth.SignIn
 import com.example.menulive.ui.components.auth.SignUp
@@ -33,6 +34,11 @@ import com.example.menulive.ui.customer.SearchScreen
 import com.example.menulive.ui.customer.components.home.screens.MenuItemScreen
 import com.example.menulive.ui.customer.components.home.screens.RestaurantScreen
 import com.example.menulive.ui.customer.components.profile.EditProfileScreen as CustomerEditProfileScreen
+import com.example.menulive.ui.components.location.LocationSelectionScreen
+import com.example.menulive.ui.components.splash.OnboardingScreen
+import com.example.menulive.ui.components.splash.SplashScreen
+import com.example.menulive.ui.customer.components.orders.OrderDetailsScreen
+import com.example.menulive.ui.customer.components.cart.CartScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
 import com.example.menulive.ui.vendor.MenuScreen
 import com.example.menulive.ui.vendor.ProfileScreen as VendorProfileScreen
@@ -41,11 +47,15 @@ import com.example.menulive.ui.vendor.components.dashboard.CreateRestaurantScree
 import com.example.menulive.ui.vendor.components.profile.EditProfileScreen as VendorEditProfileScreen
 import com.example.menulive.viewmodel.auth.AuthNavEvent
 import com.example.menulive.viewmodel.auth.AuthViewModel
+import com.example.menulive.viewmodel.customer.cart.CartViewModel
+import com.example.menulive.viewmodel.customer.orders.OrderViewModel
+import com.example.menulive.viewmodel.customer.search.SearchViewModel
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -57,11 +67,14 @@ class MainActivity : ComponentActivity() {
 
                 val appFactory = rememberAppViewModelFactory()
                 val authViewModel: AuthViewModel = viewModel(factory = appFactory)
+
                 val authState by authViewModel.uiState.collectAsState()
                 val currentUserId = authState.currentUser?.userId.orEmpty()
 
 
                 val authScreens = listOf(
+                    AppScreen.SplashScreen.name,
+                    AppScreen.Onboarding.name,
                     AppScreen.SignIn.name,
                     AppScreen.CreateAccount.name,
                     AppScreen.EnableLocation.name
@@ -75,6 +88,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                val startDestination = if (authState.isOnboardingCompleted) {
+                    AppScreen.SignIn.name
+                } else {
+                    AppScreen.SplashScreen.name
+                }
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
@@ -86,9 +105,30 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = AppScreen.SignIn.name,
+                        startDestination = startDestination,
                         modifier = Modifier.padding(innerPadding)
                     ) {
+
+                        composable(AppScreen.SplashScreen.name) {
+                            SplashScreen(
+                                onTimeout = {
+                                    navController.navigate(AppScreen.Onboarding.name) {
+                                        popUpTo(AppScreen.SplashScreen.name) { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+
+                        composable(AppScreen.Onboarding.name) {
+                            OnboardingScreen(
+                                onFinished = {
+                                    authViewModel.completeOnboarding()
+                                    navController.navigate(AppScreen.SignIn.name) {
+                                        popUpTo(AppScreen.Onboarding.name) { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
 
                         composable(AppScreen.SignIn.name) {
                             SignIn(
@@ -157,12 +197,63 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
+                        composable(
+                            route = "cart/{restaurantId}",
+                            arguments = listOf(navArgument("restaurantId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val restaurantId = backStackEntry.arguments?.getString("restaurantId") ?: ""
+                            val cartViewModel: CartViewModel = viewModel(
+                                factory = rememberAppViewModelFactory(
+                                    userId = currentUserId,
+                                    restaurantId = restaurantId
+                                )
+                            )
+                            CartScreen(
+                                viewModel = cartViewModel,
+                                onOrderPlaced = { navController.popBackStack() },
+                                onChangeAddress = {
+                                    navController.navigate("location_picker/$currentUserId")
+                                }
+                            )
+                        }
+
+
                         composable(Customer.Search.route) {
-                            SearchScreen()
+                            val searchViewModel: SearchViewModel = viewModel(factory = appFactory)
+                            SearchScreen(
+                                viewModel = searchViewModel,
+                                onRestaurantClick = { restaurantId ->
+                                    navController.navigate("restaurant/$restaurantId")
+                                },
+                                onMenuItemClick = { menuItemId ->
+                                    navController.navigate("menu_item/$menuItemId")
+                                }
+                            )
                         }
 
                         composable(Customer.Orders.route) {
-                            OrderHistoryScreen(customerId = currentUserId)
+                            val orderViewModel: OrderViewModel = viewModel(
+                                factory = rememberAppViewModelFactory(userId = currentUserId)
+                            )
+                            OrderHistoryScreen(
+                                viewModel = orderViewModel,
+                                onOrderClick = { orderId ->
+                                    navController.navigate("order_detail/$orderId")
+                                }
+                            )
+                        }
+
+                        composable(
+                            route = "order_detail/{orderId}",
+                            arguments = listOf(navArgument("orderId") { type = NavType.StringType })
+                        ) {
+                            val orderViewModel: OrderViewModel = viewModel(
+                                factory = rememberAppViewModelFactory(userId = currentUserId)
+                            )
+                            OrderDetailsScreen(
+                                viewModel = orderViewModel,
+                                onBackClick = { navController.popBackStack() }
+                            )
                         }
 
                         composable(Customer.Profile.route) {

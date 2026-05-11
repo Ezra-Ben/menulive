@@ -19,11 +19,13 @@ import kotlinx.coroutines.launch
         Restaurant::class,
         MenuItem::class,
         CartItem::class,
+        Cart::class,
         Order::class,
+        OrderItem::class,
         AvailabilityUpdate::class,
         Category::class
     ],
-    version = 3,
+    version = 1,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -32,8 +34,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun restaurantDao(): RestaurantDao
     abstract fun menuItemDao(): MenuItemDao
     abstract fun categoryDao(): CategoryDao
-    abstract fun cartItemDao(): CartItemDao
+
     abstract fun orderDao(): OrderDao
+
+    abstract fun cartDao(): CartDao
+
+    abstract fun cartItemDao(): CartItemDao
+
+    abstract fun orderItemDao(): OrderItemDao
 
     abstract fun availabilityUpdateDao(): AvailabilityUpdateDao
 
@@ -50,6 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                     .fallbackToDestructiveMigration()
                     .build()
+
                 INSTANCE = instance
 
                 scope.launch(Dispatchers.IO) {
