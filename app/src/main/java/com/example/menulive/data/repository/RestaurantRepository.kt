@@ -9,6 +9,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -19,9 +20,35 @@ class RestaurantRepository(
     private val firestore: FirebaseFirestore,
     private val externalScope: CoroutineScope
 ) {
-    val allRestaurants: Flow<List<Restaurant>> = restaurantDao.getAllRestaurants()
-    val allCategories: Flow<List<Category>> = categoryDao.getAllCategories()
 
+    val allRestaurants: Flow<List<Restaurant>> =
+        restaurantDao.getAllRestaurants()
+
+    val allCategories: Flow<List<Category>> =
+        categoryDao.getAllCategories()
+
+    fun getRestaurantById(id: String): Flow<Restaurant?> =
+        restaurantDao.getRestaurantById(id)
+
+    fun getRestaurantByOwner(ownerUserId: String): Flow<Restaurant?> {
+        return restaurantDao.getRestaurantByOwner(ownerUserId)
+    }
+
+    suspend fun getRestaurantByOwnerId(ownerUserId: String): Restaurant? {
+        return restaurantDao
+            .getRestaurantByOwner(ownerUserId)
+            .firstOrNull()
+    }
+
+    suspend fun insertRestaurant(restaurant: Restaurant) =
+        restaurantDao.insertRestaurant(restaurant)
+
+    suspend fun deleteRestaurant(restaurant: Restaurant) =
+        restaurantDao.deleteRestaurant(restaurant)
+
+    suspend fun insertCategories(categories: List<Category>) =
+        categoryDao.insertCategories(categories)
+}
     /**
      * Listen for real-time updates to all restaurants in Firestore.
      */

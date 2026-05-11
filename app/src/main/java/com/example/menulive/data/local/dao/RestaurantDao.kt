@@ -12,6 +12,9 @@ interface RestaurantDao {
     @Query("SELECT * FROM restaurants WHERE restaurantId = :id")
     fun getRestaurantById(id: String): Flow<Restaurant?>
 
+    @Query("SELECT * FROM restaurants WHERE ownerUserId = :ownerUserId LIMIT 1")
+    fun getRestaurantByOwner(ownerUserId: String): Flow<Restaurant?>
+    
     @Query("SELECT * FROM restaurants WHERE restaurantId IN (:ids)")
     fun getRestaurantsByIds(ids: List<String>): Flow<List<Restaurant>>
 
@@ -20,10 +23,4 @@ interface RestaurantDao {
 
     @Delete
     suspend fun deleteRestaurant(restaurant: Restaurant)
-
-    @Query("SELECT * FROM restaurants WHERE ownerUserId = :ownerUserId LIMIT 1")
-    fun getRestaurantByOwnerUserId(ownerUserId: String): Flow<Restaurant?>
-
-    @Update
-    suspend fun updateRestaurant(restaurant: Restaurant)
 }

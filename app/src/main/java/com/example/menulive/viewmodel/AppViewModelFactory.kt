@@ -12,6 +12,8 @@ import com.example.menulive.viewmodel.customer.orders.OrderViewModel
 import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
 import com.example.menulive.viewmodel.location.LocationViewModel
+import com.example.menulive.viewmodel.profile.ProfileViewModel
+import com.example.menulive.viewmodel.vendor.MenuViewModel
 import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
 
 class AppViewModelFactory(
@@ -76,10 +78,16 @@ class AppViewModelFactory(
 
             modelClass.isAssignableFrom(VendorDashboardViewModel::class.java) ->
                 VendorDashboardViewModel(
-                    restaurantId = userId ?: "res_1",
+                    vendorUserId = requireId(userId, "vendorUserId"),
                     orderRepository = orderRepo,
                     menuRepository = menuRepo,
                     restaurantRepository = restaurantRepo
+                )
+
+            modelClass.isAssignableFrom(MenuViewModel::class.java) ->
+                MenuViewModel(
+                    menuRepository = menuRepo,
+                    restaurantId = requireId(restaurantId, "restaurantId")
                 )
 
             modelClass.isAssignableFrom(LocationViewModel::class.java) ->

@@ -23,7 +23,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.menulive.ui.components.auth.EnableLocationScreen
 import com.example.menulive.ui.components.auth.SignIn
 import com.example.menulive.ui.components.auth.SignUp
-import com.example.menulive.ui.components.navigation.*
+import com.example.menulive.ui.components.location.LocationSelectionScreen
+import com.example.menulive.ui.components.navigation.BottomNavigationBar
+import com.example.menulive.ui.components.navigation.Customer
+import com.example.menulive.ui.components.navigation.Vendor
 import com.example.menulive.ui.customer.HomeScreen
 import com.example.menulive.ui.customer.OrderHistoryScreen
 import com.example.menulive.ui.customer.ProfileScreen as CustomerProfileScreen
@@ -37,8 +40,10 @@ import com.example.menulive.ui.components.splash.SplashScreen
 import com.example.menulive.ui.customer.components.orders.OrderDetailsScreen
 import com.example.menulive.ui.customer.components.cart.CartScreen
 import com.example.menulive.ui.theme.MenuLiveTheme
-import com.example.menulive.ui.vendor.VendorDashboardScreen
+import com.example.menulive.ui.vendor.MenuScreen
 import com.example.menulive.ui.vendor.ProfileScreen as VendorProfileScreen
+import com.example.menulive.ui.vendor.VendorDashboardScreen
+import com.example.menulive.ui.vendor.components.dashboard.CreateRestaurantScreen
 import com.example.menulive.ui.vendor.components.profile.EditProfileScreen as VendorEditProfileScreen
 import com.example.menulive.viewmodel.auth.AuthNavEvent
 import com.example.menulive.viewmodel.auth.AuthViewModel
@@ -59,11 +64,13 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val currentBackStackEntry by navController.currentBackStackEntryAsState()
                 val route = currentBackStackEntry?.destination?.route
+
                 val appFactory = rememberAppViewModelFactory()
                 val authViewModel: AuthViewModel = viewModel(factory = appFactory)
 
                 val authState by authViewModel.uiState.collectAsState()
                 val currentUserId = authState.currentUser?.userId.orEmpty()
+
 
                 val authScreens = listOf(
                     AppScreen.SplashScreen.name,
@@ -178,7 +185,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // Customer Screens
                         composable(Customer.Home.route) {
                             HomeScreen(
                                 paddingValues = innerPadding,
@@ -297,13 +303,33 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // Vendor Screens
-                        composable(Vendor.Dashboard.route) {
-                            VendorDashboardScreen()
+                        composable("vendor_create_restaurant/{vendorUserId}") { backStackEntry ->
+                            val vendorUserId = backStackEntry.arguments?.getString("vendorUserId") ?: ""
+                            CreateRestaurantScreen(
+                                vendorUserId = vendorUserId,
+                                onRestaurantSaved = { restaurantId ->
+                                    navController.navigate("${Vendor.Menu.route}/$restaurantId") {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            )
                         }
 
-                        composable(Vendor.Menu.route) {
-                            Text("Vendor Menu Screen")
+                        composable(Vendor.Dashboard.route) {
+                            VendorDashboardScreen(
+                                vendorUserId = currentUserId,
+                                onCreateRestaurantClick = {
+                                    navController.navigate("vendor_create_restaurant/$currentUserId")
+                                }
+                            )
+                        }
+
+                        composable(
+                            route = "${Vendor.Menu.route}/{restaurantId}",
+                            arguments = listOf(navArgument("restaurantId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val restaurantId = backStackEntry.arguments?.getString("restaurantId") ?: ""
+                            MenuScreen(restaurantId = restaurantId)
                         }
 
                         composable(Vendor.Orders.route) {
@@ -328,7 +354,6 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-
 
                         composable(
                             route = Customer.EditProfile.route,

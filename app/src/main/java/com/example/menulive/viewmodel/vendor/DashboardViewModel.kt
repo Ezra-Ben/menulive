@@ -3,6 +3,7 @@ package com.example.menulive.viewmodel.vendor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.MenuItem
+import com.example.menulive.data.model.Restaurant
 import com.example.menulive.data.repository.MenuRepository
 import com.example.menulive.data.repository.OrderRepository
 import com.example.menulive.data.repository.RestaurantRepository
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class VendorDashboardViewModel(
     private val restaurantId: String,
     private val orderRepository: OrderRepository,
@@ -18,13 +20,12 @@ class VendorDashboardViewModel(
 ) : ViewModel() {
 
     data class UiState(
+        val restaurant: Restaurant? = null,
         val todayOrdersCount: Int = 0,
         val lowStockItems: List<MenuItem> = emptyList(),
         val popularItems: List<MenuItem> = emptyList(),
         val isLoading: Boolean = false
     )
-
-    private val vendorId = "res_1"
 
     private fun isSameDay(timestampMillis: Long, calendar: Calendar): Boolean {
         val orderCal = Calendar.getInstance().apply { timeInMillis = timestampMillis }
