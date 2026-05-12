@@ -14,7 +14,7 @@ import java.util.UUID
 
 data class CartUiState(
     val items: List<CartItem> = emptyList(),
-    val totalAmount: Double = 0.0,
+    val totalAmount: Int = 0,
     val canCheckout: Boolean = false
 )
 
@@ -22,7 +22,6 @@ class CartViewModel(
     private val cartRepository: CartRepository,
     private val orderRepository: OrderRepository,
     private val userRepository: UserRepository,
-    private val restaurantId: String,
     private val customerId: String
 ) : ViewModel() {
 
@@ -44,10 +43,11 @@ class CartViewModel(
 
     init {
         viewModelScope.launch {
-
-            val cart = cartRepository.getOrCreateCart(customerId,restaurantId)
+            userRepository.syncUser(customerId).collect()
+        }
+        viewModelScope.launch {
+            val cart = cartRepository.getOrCreateCart(customerId)
             currentCart = cart
-
 
             cartRepository.getCartItems(cart.cartId)
                 .map { items ->
@@ -60,35 +60,35 @@ class CartViewModel(
                 .collect { state ->
                     _uiState.value = state
                 }
-            viewModelScope.launch {
-                userRepository.getUser(customerId)
-                    .filterNotNull()
-                    .collect { user ->
-                        _savedAddress.value = user.savedAddress ?: ""
-                    }
-            }
+        }
+        viewModelScope.launch {
+            userRepository.getUser(customerId)
+                .filterNotNull()
+                .collect { user ->
+                    _savedAddress.value = user.savedAddress ?: ""
+                }
         }
     }
 
-    fun addItem(menuItem: MenuItem) {
+    fun addItem(menuItem: MenuItem, quantity: Int = 1) {
         val cart = currentCart ?: return
         viewModelScope.launch {
-            val existing = uiState.value.items
-                .find { it.menuItemId == menuItem.menuItemId }
+            // Check DB directly for existing item
+            val existing = cartRepository.getCartItem(cart.cartId, menuItem.menuItemId)
 
             if (existing != null) {
                 cartRepository.updateCartItem(
-                    existing.copy(quantity = existing.quantity + 1)
+                    existing.copy(quantity = existing.quantity + quantity)
                 )
             } else {
                 cartRepository.addToCart(
                     CartItem(
-                        cartItemId = UUID.randomUUID().toString(),
                         cartId = cart.cartId,
                         menuItemId = menuItem.menuItemId,
+                        restaurantId = menuItem.restaurantId,
                         name = menuItem.name,
                         unitPrice = menuItem.price,
-                        quantity = 1
+                        quantity = quantity
                     )
                 )
             }
@@ -125,40 +125,41 @@ class CartViewModel(
         orderType = type
     }
 
-    fun updateAddress(newAddress: String) {
-        deliveryAddress = newAddress
-    }
-
     fun placeOrder() {
         val cart = currentCart ?: return
         val currentItems = uiState.value.items
         if (currentItems.isEmpty()) return
 
         viewModelScope.launch {
-            val orderId = UUID.randomUUID().toString()
+            val itemsByRestaurant = currentItems.groupBy { it.restaurantId }
 
-            val order = Order(
-                orderId = orderId,
-                restaurantId = cart.restaurantId,
-                customerId = customerId,
-                orderStatus = OrderStatus.PENDING,
-                orderType = orderType,
-                placedAt = Date(),
-                statusHistory = listOf(StatusUpdate(OrderStatus.PENDING, Date()))
-            )
+            itemsByRestaurant.forEach { (restaurantId, items) ->
+                val orderId = UUID.randomUUID().toString()
 
-            val orderItems = currentItems.map { cartItem ->
-                OrderItem(
-                    orderItemId = UUID.randomUUID().toString(),
+                val order = Order(
                     orderId = orderId,
-                    menuItemId = cartItem.menuItemId,
-                    name = cartItem.name,
-                    unitPrice = cartItem.unitPrice,
-                    quantity = cartItem.quantity
+                    restaurantId = restaurantId,
+                    customerId = customerId,
+                    orderStatus = OrderStatus.PENDING,
+                    orderType = orderType,
+                    placedAt = Date(),
+                    statusHistory = listOf(StatusUpdate(OrderStatus.PENDING, Date()))
                 )
+
+                val orderItems = items.map { cartItem ->
+                    OrderItem(
+                        orderItemId = UUID.randomUUID().toString(),
+                        orderId = orderId,
+                        menuItemId = cartItem.menuItemId,
+                        name = cartItem.name,
+                        unitPrice = cartItem.unitPrice,
+                        quantity = cartItem.quantity
+                    )
+                }
+
+                orderRepository.placeOrder(order, orderItems)
             }
 
-            orderRepository.placeOrder(order, orderItems)
             cartRepository.clearCart(cart.cartId)
         }
     }

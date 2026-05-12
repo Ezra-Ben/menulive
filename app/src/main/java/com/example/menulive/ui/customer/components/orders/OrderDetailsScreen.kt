@@ -17,13 +17,6 @@ import com.example.menulive.viewmodel.customer.orders.OrderDetailUiState
 import com.example.menulive.viewmodel.customer.orders.OrderViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.menulive.data.model.OrderStatus
-import com.example.menulive.data.model.OrderType
-import com.example.menulive.data.model.StatusUpdate
-import com.example.menulive.ui.theme.MenuLiveTheme
-
-import java.util.Date
 
 @Composable
 fun OrderDetailsScreen(
@@ -31,6 +24,13 @@ fun OrderDetailsScreen(
     onBackClick: () -> Unit
 ) {
     val uiState by viewModel.detailUiState.collectAsState()
+
+    if (uiState.isLoading) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
 
     if (uiState.order == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -154,89 +154,5 @@ fun OrderDetailsContent(
                 Text("Mark as Received")
             }
         }
-    }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-fun OrderDetailsPreview() {
-    val sampleOrder = Order(
-        orderId = "ord_1",
-        restaurantId = "rest_1",
-        customerId = "user_1",
-        orderStatus = OrderStatus.PREPARING,
-        orderType = OrderType.DELIVERY,
-        placedAt = Date(),
-        statusHistory = listOf(
-            StatusUpdate(OrderStatus.PENDING, Date()),
-            StatusUpdate(OrderStatus.CONFIRMED, Date()),
-            StatusUpdate(OrderStatus.PREPARING, Date())
-        )
-    )
-
-    val sampleItems = listOf(
-        OrderItem(
-            orderItemId = "item_1",
-            orderId = "ord_1",
-            menuItemId = "menu_1",
-            name = "Rolex",
-            unitPrice = 5000.0,
-            quantity = 2
-        ),
-        OrderItem(
-            orderItemId = "item_2",
-            orderId = "ord_1",
-            menuItemId = "menu_2",
-            name = "Chips",
-            unitPrice = 8000.0,
-            quantity = 1
-        )
-    )
-
-    MenuLiveTheme {
-        OrderDetailsContent(
-            uiState = OrderDetailUiState(
-                order = sampleOrder,
-                items = sampleItems,
-                total = 18000.0
-            ),
-            onBackClick = {},
-            onMarkAsReceived = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun OrderDetailsDispatchedPreview() {
-    val sampleOrder = Order(
-        orderId = "ord_1",
-        restaurantId = "rest_1",
-        customerId = "user_1",
-        orderStatus = OrderStatus.DISPATCHED,
-        orderType = OrderType.DELIVERY,
-        placedAt = Date(),
-        deliveryPerson = DeliveryPerson(
-            id = "dp_1",
-            name = "John Doe",
-            phoneNumber = "+256 700 000 000"
-        ),
-        statusHistory = listOf(
-            StatusUpdate(OrderStatus.PENDING, Date()),
-            StatusUpdate(OrderStatus.DISPATCHED, Date())
-        )
-    )
-
-    MenuLiveTheme {
-        OrderDetailsContent(
-            uiState = OrderDetailUiState(
-                order = sampleOrder,
-                items = emptyList(),
-                total = 0.0
-            ),
-            onBackClick = {},
-            onMarkAsReceived = {}
-        )
     }
 }

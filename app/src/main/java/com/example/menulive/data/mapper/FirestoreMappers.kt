@@ -5,6 +5,21 @@ import com.google.firebase.Timestamp
 import java.util.*
 
 /**
+ * Helper to safely parse numbers from Firestore (which can be Long or Double)
+ */
+fun Any?.toIntSafe(): Int = when (this) {
+    is Number -> this.toInt()
+    is String -> this.toIntOrNull() ?: 0
+    else -> 0
+}
+
+fun Any?.toDoubleSafe(): Double = when (this) {
+    is Number -> this.toDouble()
+    is String -> this.toDoubleOrNull() ?: 0.0
+    else -> 0.0
+}
+
+/**
  * Mappers to convert Room Entities to Firestore Maps (DTOs)
  */
 
@@ -86,6 +101,17 @@ fun Order.toFirestoreMap(): Map<String, Any?> {
     )
 }
 
+fun OrderItem.toFirestoreMap(): Map<String, Any?> {
+    return mapOf(
+        "orderItemId" to orderItemId,
+        "orderId" to orderId,
+        "menuItemId" to menuItemId,
+        "name" to name,
+        "unitPrice" to unitPrice,
+        "quantity" to quantity
+    )
+}
+
 fun Category.toFirestoreMap(): Map<String, Any?> {
     return mapOf(
         "id" to id,
@@ -120,8 +146,8 @@ fun Map<String, Any?>.toUser(): User {
         role = UserRole.valueOf(this["role"] as? String ?: UserRole.CUSTOMER.name),
         profilePhotoUrl = this["profilePhotoUrl"] as? String,
         savedAddress = this["savedAddress"] as? String,
-        latitude = (this["latitude"] as? Number)?.toDouble() ?: 0.0,
-        longitude = (this["longitude"] as? Number)?.toDouble() ?: 0.0,
+        latitude = this["latitude"].toDoubleSafe(),
+        longitude = this["longitude"].toDoubleSafe(),
         createdAt = (this["createdAt"] as? Timestamp)?.toDate() ?: Date()
     )
 }
@@ -133,11 +159,11 @@ fun Map<String, Any?>.toRestaurant(): Restaurant {
         name = this["name"] as? String ?: "",
         imageUrl = this["imageUrl"] as? String ?: "",
         description = this["description"] as? String ?: "",
-        rating = (this["rating"] as? Number)?.toDouble() ?: 0.0,
-        distance = (this["distance"] as? Number)?.toDouble() ?: 0.0,
+        rating = this["rating"].toDoubleSafe(),
+        distance = this["distance"].toDoubleSafe(),
         physicalAddress = this["physicalAddress"] as? String ?: "",
-        latitude = (this["latitude"] as? Number)?.toDouble() ?: 0.0,
-        longitude = (this["longitude"] as? Number)?.toDouble() ?: 0.0,
+        latitude = this["latitude"].toDoubleSafe(),
+        longitude = this["longitude"].toDoubleSafe(),
         openingHours = this["openingHours"] as? String ?: "",
         contactNumber = this["contactNumber"] as? String ?: "",
         categories = (this["categories"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
@@ -151,12 +177,12 @@ fun Map<String, Any?>.toMenuItem(): MenuItem {
         restaurantId = this["restaurantId"] as? String ?: "",
         name = this["name"] as? String ?: "",
         description = this["description"] as? String ?: "",
-        categoryId = (this["categoryId"] as? Number)?.toInt() ?: 0,
+        categoryId = this["categoryId"].toIntSafe(),
         category = this["category"] as? String ?: "",
         imageUrl = this["imageUrl"] as? String ?: "",
-        price = (this["price"] as? Number)?.toDouble() ?: 0.0,
+        price = this["price"].toIntSafe(),
         availabilityStatus = AvailabilityStatus.valueOf(this["availabilityStatus"] as? String ?: AvailabilityStatus.AVAILABLE.name),
-        quantityRemaining = (this["quantityRemaining"] as? Number)?.toInt() ?: 0,
+        quantityRemaining = this["quantityRemaining"].toIntSafe(),
         isActive = this["isActive"] as? Boolean ?: true,
         updatedAt = (this["updatedAt"] as? Timestamp)?.toDate() ?: Date()
     )
@@ -164,7 +190,7 @@ fun Map<String, Any?>.toMenuItem(): MenuItem {
 
 fun Map<String, Any?>.toCategory(): Category {
     return Category(
-        id = (this["id"] as? Number)?.toInt() ?: 0,
+        id = this["id"].toIntSafe(),
         name = this["name"] as? String ?: "",
         icon = this["icon"] as? String ?: ""
     )
@@ -176,8 +202,8 @@ fun Map<String, Any?>.toAvailabilityUpdate(): AvailabilityUpdate {
         menuItemId = this["menuItemId"] as? String ?: "",
         oldStatus = AvailabilityStatus.valueOf(this["oldStatus"] as? String ?: AvailabilityStatus.AVAILABLE.name),
         newStatus = AvailabilityStatus.valueOf(this["newStatus"] as? String ?: AvailabilityStatus.AVAILABLE.name),
-        oldQuantity = (this["oldQuantity"] as? Number)?.toInt() ?: 0,
-        newQuantity = (this["newQuantity"] as? Number)?.toInt() ?: 0,
+        oldQuantity = this["oldQuantity"].toIntSafe(),
+        newQuantity = this["newQuantity"].toIntSafe(),
         updatedByUserId = this["updatedByUserId"] as? String ?: "",
         updatedAt = (this["updatedAt"] as? Timestamp)?.toDate() ?: Date()
     )
@@ -214,5 +240,16 @@ fun Map<String, Any?>.toOrder(): Order {
         deliveryPerson = deliveryPerson,
         completedAt = (this["completedAt"] as? Timestamp)?.toDate(),
         statusHistory = statusHistory
+    )
+}
+
+fun Map<String, Any?>.toOrderItem(): OrderItem {
+    return OrderItem(
+        orderItemId = this["orderItemId"] as? String ?: "",
+        orderId = this["orderId"] as? String ?: "",
+        menuItemId = this["menuItemId"] as? String ?: "",
+        name = this["name"] as? String ?: "",
+        unitPrice = this["unitPrice"].toIntSafe(),
+        quantity = this["quantity"].toIntSafe()
     )
 }

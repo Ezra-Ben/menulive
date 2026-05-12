@@ -24,7 +24,4 @@ interface CartDao {
 
     @Query("DELETE FROM cart_items WHERE cartId = :cartId")
     suspend fun clearCart(cartId: String)
-
-    @Query("SELECT * FROM cart WHERE customerId = :customerId AND restaurantId = :restaurantId LIMIT 1")
-    suspend fun getCartByCustomerAndRestaurant(customerId: String, restaurantId: String): Cart?
 }

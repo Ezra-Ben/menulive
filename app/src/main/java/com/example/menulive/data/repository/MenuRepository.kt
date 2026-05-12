@@ -1,10 +1,12 @@
 package com.example.menulive.data.repository
 
+import android.net.Uri
 import com.example.menulive.data.local.dao.MenuItemDao
 import com.example.menulive.data.mapper.toFirestoreMap
 import com.example.menulive.data.mapper.toMenuItem
 import com.example.menulive.data.model.MenuItem
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +17,7 @@ import kotlinx.coroutines.tasks.await
 class MenuRepository(
     private val menuItemDao: MenuItemDao,
     private val firestore: FirebaseFirestore,
+    private val storage: FirebaseStorage,
     private val externalScope: CoroutineScope
 ) {
     val allMenuItems: Flow<List<MenuItem>> = menuItemDao.getAllMenuItems()
@@ -52,6 +55,13 @@ class MenuRepository(
 
     suspend fun getMenuItemById(id: String): MenuItem? {
         return menuItemDao.getMenuItemById(id)
+    }
+
+    suspend fun uploadImage(uri: Uri, restaurantId: String): String {
+        val fileName = "menu_items/${restaurantId}/${System.currentTimeMillis()}.jpg"
+        val storageRef = storage.reference.child(fileName)
+        storageRef.putFile(uri).await()
+        return storageRef.downloadUrl.await().toString()
     }
 
     suspend fun insertMenuItem(menuItem: MenuItem) {

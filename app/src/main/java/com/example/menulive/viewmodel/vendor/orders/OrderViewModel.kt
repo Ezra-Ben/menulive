@@ -2,10 +2,11 @@ package com.example.menulive.viewmodel.vendor.orders
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.menulive.data.model.*
 import com.example.menulive.data.repository.OrderRepository
+import com.example.menulive.data.repository.RestaurantRepository
+import com.example.menulive.data.repository.UserRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -16,23 +17,26 @@ data class VendorOrderUiState(
     val activeOrders: List<Order> = emptyList(),
     val completedOrders: List<Order> = emptyList(),
     val itemsByOrderId: Map<String, List<OrderItem>> = emptyMap(),
-    val totalByOrderId: Map<String, Double> = emptyMap()
+    val totalByOrderId: Map<String, Int> = emptyMap(),
+    val isLoading: Boolean = false
 )
 
 data class VendorOrderDetailUiState(
     val order: Order? = null,
     val items: List<OrderItem> = emptyList(),
-    val total: Double = 0.0
+    val customer: User? = null,
+    val total: Int = 0
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VendorOrderViewModel(
-    private val orderRepository: OrderRepository
+    private val orderRepository: OrderRepository,
+    private val restaurantRepository: RestaurantRepository,
+    private val userRepository: UserRepository,
+    private val vendorUserId: String
 ) : ViewModel() {
 
-    // ── hardcoded for testing, swap when auth is ready ──
-    private val restaurantId = "restaurant_1"
-
+    private var syncedRestaurantId: String? = null
 
     var selectedTab by mutableIntStateOf(0)
         private set
@@ -47,47 +51,64 @@ class VendorOrderViewModel(
     fun onDeliveryNameChange(value: String) { deliveryName = value }
     fun onDeliveryPhoneChange(value: String) { deliveryPhone = value }
 
+    private val _uiState = MutableStateFlow(VendorOrderUiState(isLoading = true))
+    val uiState: StateFlow<VendorOrderUiState> = _uiState.asStateFlow()
 
+    init {
+        loadOrders()
+    }
 
-    val uiState: StateFlow<VendorOrderUiState> =
-        orderRepository.getOrdersByVendor(restaurantId)
-            .flatMapLatest { orders ->
-                if (orders.isEmpty()) flowOf(VendorOrderUiState())
-                else {
-                    val itemFlows = orders.map { order ->
-                        orderRepository.getOrderItems(order.orderId)
-                            .map { items -> order.orderId to items }
+    private fun loadOrders() {
+        restaurantRepository.getRestaurantByOwnerUserId(vendorUserId)
+            .flatMapLatest { restaurant ->
+                if (restaurant == null) {
+                    flowOf(VendorOrderUiState(isLoading = false))
+                } else {
+                    val restaurantId = restaurant.restaurantId
+                    if (syncedRestaurantId != restaurantId) {
+                        syncedRestaurantId = restaurantId
+                        viewModelScope.launch {
+                            orderRepository.syncOrdersByVendor(restaurantId).collect()
+                        }
                     }
+                    orderRepository.getOrdersByVendor(restaurantId)
+                        .flatMapLatest { orders ->
+                            if (orders.isEmpty()) flowOf(VendorOrderUiState(isLoading = false))
+                            else {
+                                val itemFlows = orders.map { order ->
+                                    orderRepository.getOrderItems(order.orderId)
+                                        .map { items -> order.orderId to items }
+                                }
 
-                    combine(itemFlows) { pairs ->
-                        val itemsByOrderId = pairs.toMap()
-                        VendorOrderUiState(
-                            incomingOrders = orders.filter {
-                                it.orderStatus == OrderStatus.PENDING
-                            },
-                            activeOrders = orders.filter {
-                                it.orderStatus != OrderStatus.PENDING &&
-                                        it.orderStatus != OrderStatus.REJECTED &&
-                                        it.orderStatus != OrderStatus.COMPLETED
-                            },
-                            completedOrders = orders.filter {
-                                it.orderStatus == OrderStatus.COMPLETED ||
-                                        it.orderStatus == OrderStatus.REJECTED
-                            },
-                            itemsByOrderId = itemsByOrderId,
-                            totalByOrderId = itemsByOrderId.mapValues { (_, items) ->
-                                items.sumOf { it.subtotal }
+                                combine(itemFlows) { pairs ->
+                                    val itemsByOrderId = pairs.toMap()
+                                    VendorOrderUiState(
+                                        incomingOrders = orders.filter {
+                                            it.orderStatus == OrderStatus.PENDING
+                                        },
+                                        activeOrders = orders.filter {
+                                            it.orderStatus != OrderStatus.PENDING &&
+                                                    it.orderStatus != OrderStatus.REJECTED &&
+                                                    it.orderStatus != OrderStatus.COMPLETED
+                                        },
+                                        completedOrders = orders.filter {
+                                            it.orderStatus == OrderStatus.COMPLETED ||
+                                                    it.orderStatus == OrderStatus.REJECTED
+                                        },
+                                        itemsByOrderId = itemsByOrderId,
+                                        totalByOrderId = itemsByOrderId.mapValues { (_, items) ->
+                                            items.sumOf { it.subtotal }
+                                        },
+                                        isLoading = false
+                                    )
+                                }
                             }
-                        )
-                    }
+                        }
                 }
-            }.stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = VendorOrderUiState()
-            )
-
-
+            }
+            .onEach { _uiState.value = it }
+            .launchIn(viewModelScope)
+    }
 
     private val _selectedOrderId = MutableStateFlow<String?>(null)
 
@@ -114,8 +135,6 @@ class VendorOrderViewModel(
         _selectedOrderId.value = orderId
     }
 
-
-
     fun acceptOrder(orderId: String) {
         viewModelScope.launch {
             val history = detailUiState.value.order?.statusHistory ?: emptyList()
@@ -132,10 +151,15 @@ class VendorOrderViewModel(
 
     fun moveToNextStatus(orderId: String) {
         val currentOrder = detailUiState.value.order ?: return
-        val nextStatus = nextStatus(currentOrder.orderStatus) ?: return
-        viewModelScope.launch {
-            val history = currentOrder.statusHistory
-            orderRepository.updateOrderStatus(orderId, nextStatus, history)
+        val next = when (currentOrder.orderStatus) {
+            OrderStatus.CONFIRMED -> OrderStatus.PREPARING
+            OrderStatus.PREPARING -> OrderStatus.READY
+            else -> null
+        }
+        if (next != null) {
+            viewModelScope.launch {
+                orderRepository.updateOrderStatus(orderId, next, currentOrder.statusHistory)
+            }
         }
     }
 
@@ -152,14 +176,6 @@ class VendorOrderViewModel(
         }
     }
 
-
-
-    fun nextStatus(current: OrderStatus): OrderStatus? = when (current) {
-        OrderStatus.CONFIRMED -> OrderStatus.PREPARING
-        OrderStatus.PREPARING -> OrderStatus.READY
-        else -> null
-    }
-
     fun nextStatusLabel(current: OrderStatus): String? = when (current) {
         OrderStatus.CONFIRMED -> "Start Preparing"
         OrderStatus.PREPARING -> "Mark as Ready"
@@ -167,16 +183,4 @@ class VendorOrderViewModel(
     }
 
     fun showDispatchForm(status: OrderStatus) = status == OrderStatus.READY
-}
-
-class VendorOrderViewModelFactory(
-    private val orderRepository: OrderRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(VendorOrderViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return VendorOrderViewModel(orderRepository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
 }

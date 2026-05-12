@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 
 
 @Composable
-fun OrderItemRow(name: String, quantity: Int = 1, price: Double) {
+fun OrderItemRow(name: String, quantity: Int = 1, price: Int) {
     Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     )) {
@@ -21,7 +21,7 @@ fun OrderItemRow(name: String, quantity: Int = 1, price: Double) {
                 Text(text = name, style = MaterialTheme.typography.bodyLarge)
                 if (quantity > 1) Text(text = "Qty: $quantity", style = MaterialTheme.typography.bodySmall)
             }
-            Text(text = "UGX $price", style = MaterialTheme.typography.titleSmall)
+            Text(text = "UGX ${"%,d".format(price)}", style = MaterialTheme.typography.titleSmall)
         }
     }
 }

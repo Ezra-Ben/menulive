@@ -1,9 +1,8 @@
 package com.example.menulive.ui.vendor
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,28 +20,23 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import coil.compose.AsyncImage
 import com.example.menulive.data.model.AvailabilityStatus
 import com.example.menulive.data.model.MenuItem
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
-import com.example.menulive.viewmodel.vendor.MenuViewModel
+import com.example.menulive.viewmodel.vendor.menu.MenuViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MenuScreen(restaurantId: String) {
-    val appFactory   = rememberAppViewModelFactory(restaurantId = restaurantId)
+fun MenuScreen(vendorUserId: String) {
+    val appFactory   = rememberAppViewModelFactory(userId = vendorUserId)
     val viewModel    : MenuViewModel = viewModel(factory = appFactory)
     val uiState      by viewModel.uiState.collectAsState()
 
@@ -62,83 +56,79 @@ fun MenuScreen(restaurantId: String) {
                     Text(
                         "Menu Management",
                         fontWeight = FontWeight.Bold,
-                        fontSize   = 22.sp,
-                        color      = MaterialTheme.colorScheme.onBackground
+                        fontSize   = 22.sp
                     )
                 },
                 actions = {
-                    Button(
-                        onClick = { showAddDialog = true },
-                        shape   = RoundedCornerShape(12.dp),
-                        colors  = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Add Item", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
+                    if (uiState.restaurantId != null) {
+                        Button(
+                            onClick = { showAddDialog = true },
+                            shape   = RoundedCornerShape(12.dp),
+                            enabled = !uiState.isLoading
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Add Item", fontWeight = FontWeight.Bold)
+                        }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (uiState.isLoading) {
-                Box(
-                    modifier         = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
-            } else {
-                OutlinedTextField(
-                    value         = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier      = Modifier.fillMaxWidth(),
-                    placeholder   = { Text("Search menu items", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                    leadingIcon   = { Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                    shape         = RoundedCornerShape(12.dp),
-                    singleLine    = true,
-                    colors        = OutlinedTextFieldDefaults.colors(
-                        unfocusedBorderColor    = MaterialTheme.colorScheme.outline,
-                        focusedBorderColor      = MaterialTheme.colorScheme.primary,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        focusedContainerColor   = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        }
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp)
+            ) {
+                if (uiState.restaurantId == null && !uiState.isLoading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Please create a restaurant first to manage menu.")
+                    }
+                } else {
+                    OutlinedTextField(
+                        value         = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier      = Modifier.fillMaxWidth(),
+                        placeholder   = { Text("Search menu items") },
+                        leadingIcon   = { Icon(Icons.Default.Search, contentDescription = null) },
+                        shape         = RoundedCornerShape(12.dp),
+                        singleLine    = true
                     )
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(filtered) { item ->
-                        VendorMenuItemCard(
-                            item     = item,
-                            onEdit   = { itemToEdit = item },
-                            onDelete = { showDeleteDialog = item }
-                        )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(filtered) { item ->
+                            VendorMenuItemCard(
+                                item     = item,
+                                onEdit   = { itemToEdit = item },
+                                onDelete = { showDeleteDialog = item }
+                            )
+                        }
+                    }
+                }
+            }
+            
+            if (uiState.isLoading) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
                 }
             }
         }
     }
 
-    if (showAddDialog || itemToEdit != null) {
+    if ((showAddDialog || itemToEdit != null) && uiState.restaurantId != null) {
         AddEditMenuItemDialog(
             itemToEdit = itemToEdit,
             onDismiss  = {
                 showAddDialog = false
                 itemToEdit    = null
             },
-            onConfirm = { name, categoryId, price, description, status, quantity ->
+            onConfirm = { name, categoryId, price, description, status, quantity, newImageUri ->
                 if (itemToEdit != null) {
                     viewModel.updateMenuItem(
                         itemToEdit!!.copy(
@@ -148,14 +138,15 @@ fun MenuScreen(restaurantId: String) {
                             description        = description,
                             availabilityStatus = status,
                             quantityRemaining  = quantity
-                        )
+                        ),
+                        newImageUri
                     )
                     itemToEdit = null
                 } else {
                     viewModel.addMenuItem(
                         MenuItem(
                             menuItemId         = "item_${System.currentTimeMillis()}",
-                            restaurantId       = restaurantId,
+                            restaurantId       = uiState.restaurantId!!,
                             name               = name,
                             categoryId         = categoryId,
                             price              = price,
@@ -164,7 +155,8 @@ fun MenuScreen(restaurantId: String) {
                             availabilityStatus = status,
                             quantityRemaining  = quantity,
                             isActive           = true
-                        )
+                        ),
+                        newImageUri
                     )
                     showAddDialog = false
                 }
@@ -175,7 +167,7 @@ fun MenuScreen(restaurantId: String) {
     showDeleteDialog?.let { item ->
         AlertDialog(
             onDismissRequest = { showDeleteDialog = null },
-            title            = { Text("Remove Item", fontWeight = FontWeight.Bold) },
+            title            = { Text("Remove Item") },
             text             = { Text("Are you sure you want to remove \"${item.name}\"?") },
             confirmButton    = {
                 Button(
@@ -185,11 +177,11 @@ fun MenuScreen(restaurantId: String) {
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Remove", color = MaterialTheme.colorScheme.onError)
+                    Text("Remove")
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showDeleteDialog = null }) {
+                TextButton(onClick = { showDeleteDialog = null }) {
                     Text("Cancel")
                 }
             }
@@ -213,87 +205,37 @@ fun VendorMenuItemCard(
             modifier          = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier         = Modifier
+            AsyncImage(
+                model = item.imageUrl,
+                contentDescription = item.name,
+                modifier = Modifier
                     .size(80.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                contentAlignment = Alignment.Center
-            ) {
-                val context    = LocalContext.current
-                val imageResId = remember(item.imageUrl) {
-                    context.resources.getIdentifier(
-                        item.imageUrl,
-                        "drawable",
-                        context.packageName
-                    )
-                }
-                if (imageResId != 0) {
-                    Image(
-                        painter            = painterResource(id = imageResId),
-                        contentDescription = item.name,
-                        modifier           = Modifier.fillMaxSize(),
-                        contentScale       = ContentScale.Crop
-                    )
-                } else {
-                    Text("🍽️", fontSize = 28.sp)
-                }
-            }
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
+            )
+            
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier              = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment     = Alignment.CenterVertically
-                ) {
-                    Text(
-                        item.name,
-                        fontWeight = FontWeight.Bold,
-                        fontSize   = 16.sp,
-                        color      = MaterialTheme.colorScheme.onSurface,
-                        modifier   = Modifier.weight(1f)
-                    )
-                    val (badgeColor, textColor, badgeText) = when (item.availabilityStatus) {
-                        AvailabilityStatus.AVAILABLE     -> Triple(MaterialTheme.colorScheme.primaryContainer,   MaterialTheme.colorScheme.onPrimaryContainer,   "Available")
-                        AvailabilityStatus.NOT_AVAILABLE -> Triple(MaterialTheme.colorScheme.errorContainer,     MaterialTheme.colorScheme.onErrorContainer,     "Not Available")
-                        AvailabilityStatus.PREPARING     -> Triple(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, "Preparing")
-                    }
-                    Surface(shape = RoundedCornerShape(8.dp), color = badgeColor) {
-                        Text(
-                            text       = badgeText,
-                            modifier   = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontSize   = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color      = textColor
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "Qty: ${item.quantityRemaining}",
+                    item.name,
+                    fontWeight = FontWeight.Bold,
+                    fontSize   = 16.sp,
+                    modifier   = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Qty: ${item.quantityRemaining} • ${"%,d".format(item.price)} UGX",
                     color    = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp
                 )
-                Spacer(modifier = Modifier.height(4.dp))
                 Row(
-                    modifier              = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment     = Alignment.CenterVertically
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text(
-                        "${"%,d".format(item.price)} UGX",
-                        color      = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize   = 14.sp
-                    )
-                    Row {
-                        IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        }
-                        Spacer(modifier = Modifier.width(4.dp))
-                        IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
-                        }
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit")
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -306,7 +248,7 @@ fun VendorMenuItemCard(
 fun AddEditMenuItemDialog(
     itemToEdit: MenuItem?,
     onDismiss : () -> Unit,
-    onConfirm : (String, Int, Int, String, AvailabilityStatus, Int) -> Unit
+    onConfirm : (String, Int, Int, String, AvailabilityStatus, Int, Uri?) -> Unit
 ) {
     var name           by remember { mutableStateOf(itemToEdit?.name              ?: "") }
     var categoryId     by remember { mutableStateOf(itemToEdit?.categoryId        ?: 1) }
@@ -314,19 +256,26 @@ fun AddEditMenuItemDialog(
     var description    by remember { mutableStateOf(itemToEdit?.description       ?: "") }
     var quantity       by remember { mutableStateOf(itemToEdit?.quantityRemaining?.toString() ?: "") }
     var status         by remember { mutableStateOf(itemToEdit?.availabilityStatus ?: AvailabilityStatus.AVAILABLE) }
-    var statusExpanded by remember { mutableStateOf(false) }
     var imageUri       by remember { mutableStateOf<Uri?>(null) }
-    var showError      by remember { mutableStateOf(false) }
+    var existingUrl    by remember { mutableStateOf(itemToEdit?.imageUrl ?: "") }
 
-    val context  = LocalContext.current
+    var categoryExpanded by remember { mutableStateOf(false) }
+    var statusExpanded   by remember { mutableStateOf(false) }
+
+    val categoryOptions = listOf(
+        1 to "Main Food",
+        2 to "Fast Food",
+        3 to "Drinks",
+        4 to "Snacks"
+    )
+
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri -> imageUri = uri }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape  = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            shape  = RoundedCornerShape(20.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -335,234 +284,139 @@ fun AddEditMenuItemDialog(
             ) {
                 Text(
                     if (itemToEdit != null) "Edit Menu Item" else "Add Menu Item",
-                    fontWeight = FontWeight.Bold,
-                    fontSize   = 20.sp,
-                    color      = MaterialTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.titleLarge
                 )
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Item Name
-                Text("Item Name", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
-                    value         = name,
+                    value = name,
                     onValueChange = { name = it },
-                    modifier      = Modifier.fillMaxWidth(),
-                    placeholder   = { Text("e.g., Grilled Chicken", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                    shape         = RoundedCornerShape(12.dp),
-                    singleLine    = true,
-                    colors        = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor   = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                    )
+                    label = { Text("Item Name") },
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // Category
-                Text("Category", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.height(8.dp))
-                val categoryOptions = listOf(
-                    1 to "Main Food",
-                    2 to "Fast Food",
-                    3 to "Drinks",
-                    4 to "Snacks"
-                )
-                var categoryExpanded by remember { mutableStateOf(false) }
+                // Category Selection
                 ExposedDropdownMenuBox(
-                    expanded         = categoryExpanded,
+                    expanded = categoryExpanded,
                     onExpandedChange = { categoryExpanded = it }
                 ) {
                     OutlinedTextField(
-                        value         = categoryOptions.find { it.first == categoryId }?.second ?: "Main Food",
+                        value = categoryOptions.find { it.first == categoryId }?.second ?: "Select Category",
                         onValueChange = {},
-                        readOnly      = true,
-                        modifier      = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true),
-                        trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
-                        shape         = RoundedCornerShape(12.dp),
-                        colors        = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor   = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        )
+                        readOnly = true,
+                        label = { Text("Category") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
                     )
                     ExposedDropdownMenu(
-                        expanded         = categoryExpanded,
+                        expanded = categoryExpanded,
                         onDismissRequest = { categoryExpanded = false }
                     ) {
-                        categoryOptions.forEach { (id, name) ->
+                        categoryOptions.forEach { (id, label) ->
                             DropdownMenuItem(
-                                text    = { Text(name) },
+                                text = { Text(label) },
                                 onClick = {
-                                    categoryId       = id
+                                    categoryId = id
                                     categoryExpanded = false
                                 }
                             )
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // Price
-                Text("Price (UGX)", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
-                    value           = price,
-                    onValueChange   = { price = it },
-                    modifier        = Modifier.fillMaxWidth(),
-                    placeholder     = { Text("15000", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    value = price,
+                    onValueChange = { price = it },
+                    label = { Text("Price (UGX)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    shape           = RoundedCornerShape(12.dp),
-                    singleLine      = true,
-                    colors          = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor   = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                    )
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // Quantity
-                Text("Quantity Remaining", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
-                    value           = quantity,
-                    onValueChange   = { quantity = it },
-                    modifier        = Modifier.fillMaxWidth(),
-                    placeholder     = { Text("e.g., 20", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    value = quantity,
+                    onValueChange = { quantity = it },
+                    label = { Text("Quantity") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    shape           = RoundedCornerShape(12.dp),
-                    singleLine      = true,
-                    colors          = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor   = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                    )
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // Description
-                Text("Description", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
-                    value         = description,
+                    value = description,
                     onValueChange = { description = it },
-                    modifier      = Modifier.fillMaxWidth().height(100.dp),
-                    placeholder   = { Text("Describe your dish...", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                    shape         = RoundedCornerShape(12.dp),
-                    colors        = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor   = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                    )
+                    label = { Text("Description") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                // Availability Status
-                Text("Availability Status", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.height(8.dp))
+                // Status Selection
                 ExposedDropdownMenuBox(
-                    expanded         = statusExpanded,
+                    expanded = statusExpanded,
                     onExpandedChange = { statusExpanded = it }
                 ) {
                     OutlinedTextField(
-                        value         = status.name.replace("_", " "),
+                        value = status.name,
                         onValueChange = {},
-                        readOnly      = true,
-                        modifier      = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true),
-                        trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = statusExpanded) },
-                        shape         = RoundedCornerShape(12.dp),
-                        colors        = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor   = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        )
+                        readOnly = true,
+                        label = { Text("Availability") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = statusExpanded) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
                     )
                     ExposedDropdownMenu(
-                        expanded         = statusExpanded,
+                        expanded = statusExpanded,
                         onDismissRequest = { statusExpanded = false }
                     ) {
                         AvailabilityStatus.entries.forEach { s ->
                             DropdownMenuItem(
-                                text    = { Text(s.name.replace("_", " ")) },
-                                onClick = { status = s; statusExpanded = false }
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Image upload
-                Text("Image", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(modifier = Modifier.height(8.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp)
-                        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-                        .clickable { launcher.launch("image/*") },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (imageUri != null) {
-                        val bitmap = remember(imageUri) {
-                            imageUri?.let { uri ->
-                                context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                                    android.graphics.BitmapFactory.decodeStream(inputStream)
+                                text = { Text(s.name) },
+                                onClick = {
+                                    status = s
+                                    statusExpanded = false
                                 }
-                            }
-                        }
-                        bitmap?.let {
-                            Image(
-                                bitmap             = it.asImageBitmap(),
-                                contentDescription = null,
-                                modifier           = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(12.dp)),
-                                contentScale       = ContentScale.Crop
                             )
-                        }
-                    } else {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text("Click to upload image", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
                         }
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
 
-                if (showError) {
-                    Text("Please fill in item name and price", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                Button(
+                    onClick = { launcher.launch("image/*") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (imageUri != null || existingUrl.isNotEmpty()) "Change Image" else "Select Image")
+                }
+                
+                if (imageUri != null || existingUrl.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(8.dp))
+                    AsyncImage(
+                        model = imageUri ?: existingUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxWidth().height(100.dp).clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
                 }
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(
-                        onClick  = onDismiss,
-                        modifier = Modifier.weight(1f).height(50.dp),
-                        shape    = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                        Text("Cancel")
                     }
                     Button(
                         onClick = {
-                            val priceInt    = price.toIntOrNull()    ?: 0
-                            val quantityInt = quantity.toIntOrNull() ?: 0
+                            val priceInt = price.toIntOrNull() ?: 0
+                            val qtyInt = quantity.toIntOrNull() ?: 0
                             if (name.isNotBlank() && priceInt > 0) {
-                                onConfirm(name, categoryId, priceInt, description, status, quantityInt)
-                                showError = false
-                            } else {
-                                showError = true
+                                onConfirm(name, categoryId, priceInt, description, status, qtyInt, imageUri)
                             }
                         },
-                        modifier = Modifier.weight(1f).height(50.dp),
-                        shape    = RoundedCornerShape(12.dp),
-                        colors   = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text(
-                            if (itemToEdit != null) "Save Changes" else "Add Item",
-                            color      = MaterialTheme.colorScheme.onPrimary,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Text("Save")
                     }
                 }
             }

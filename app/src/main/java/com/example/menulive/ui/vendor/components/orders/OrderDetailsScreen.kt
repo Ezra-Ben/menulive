@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.menulive.data.model.*
 import com.example.menulive.ui.components.orders.OrderItemRow
@@ -18,12 +22,8 @@ import com.example.menulive.viewmodel.vendor.orders.VendorOrderDetailUiState
 import com.example.menulive.viewmodel.vendor.orders.VendorOrderViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.menulive.data.model.OrderStatus
 import com.example.menulive.data.model.OrderType
-import com.example.menulive.data.model.StatusUpdate
-import com.example.menulive.ui.theme.MenuLiveTheme
-import java.util.Date
 
 @Composable
 fun OrderDetailScreen(
@@ -89,8 +89,9 @@ fun OrderDetailContent(
         TextButton(onClick = onBackClick) { Text("← Back") }
 
         Text(
-            "Order #${order.orderId}",
-            style = MaterialTheme.typography.headlineSmall
+            "Order #${order.orderId.takeLast(6).uppercase()}",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -99,15 +100,48 @@ fun OrderDetailContent(
             style = MaterialTheme.typography.titleMedium
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Customer Details Section
+        uiState.customer?.let { customer ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Customer Details", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(customer.fullName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                        Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(customer.phoneNumber, style = MaterialTheme.typography.bodyMedium)
+                    }
+
+                    if (order.orderType == OrderType.DELIVERY) {
+                        Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(top = 4.dp)) {
+                            Icon(Icons.Default.Place, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                customer.savedAddress ?: "No address provided",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
+                Text("Order Info", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(4.dp))
                 Text("Type: ${order.orderType.name}")
                 if (order.orderType == OrderType.DELIVERY &&
                     order.estimatedDeliveryTime != null) {
-                    // ✅ formatted Date
                     Text("Est. delivery: ${formatter.format(order.estimatedDeliveryTime)}")
                 }
                 if (order.orderType == OrderType.PICKUP &&
@@ -118,7 +152,7 @@ fun OrderDetailContent(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        Text("Items", style = MaterialTheme.typography.titleMedium)
+        Text("Items", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
 
         LazyColumn(
@@ -140,17 +174,19 @@ fun OrderDetailContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Total", style = MaterialTheme.typography.titleMedium)
+                    Text("Total Amount", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        "UGX ${uiState.total}",
-                        style = MaterialTheme.typography.titleMedium
+                        "UGX ${"%,d".format(uiState.total)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
             item {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("Status History", style = MaterialTheme.typography.titleMedium)
+                Text("Order Timeline", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
@@ -175,7 +211,7 @@ fun OrderDetailContent(
             }
 
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 when {
                     order.orderStatus == OrderStatus.PENDING -> {
                         Row(
@@ -195,7 +231,7 @@ fun OrderDetailContent(
                                 onClick = onAccept,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(8.dp)
-                            ) { Text("Accept") }
+                            ) { Text("Accept Order") }
                         }
                     }
                     nextStatusLabel != null -> {
@@ -206,140 +242,8 @@ fun OrderDetailContent(
                         ) { Text(nextStatusLabel) }
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
-    }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-fun VendorOrderDetailPendingPreview() {
-    val sampleOrder = Order(
-        orderId = "ord_1",
-        restaurantId = "rest_1",
-        customerId = "user_1",
-        orderStatus = OrderStatus.PENDING,
-        orderType = OrderType.DELIVERY,
-        placedAt = Date(),
-        statusHistory = listOf(
-            StatusUpdate(OrderStatus.PENDING, Date())
-        )
-    )
-
-    MenuLiveTheme {
-        OrderDetailContent(
-            uiState = VendorOrderDetailUiState(
-                order = sampleOrder,
-                items = listOf(
-                    OrderItem(
-                        orderItemId = "item_1",
-                        orderId = "ord_1",
-                        menuItemId = "menu_1",
-                        name = "Rolex",
-                        unitPrice = 5000.0,
-                        quantity = 2
-                    )
-                ),
-                total = 10000.0
-            ),
-            nextStatusLabel = null,
-            showDispatchForm = false,
-            deliveryName = "",
-            deliveryPhone = "",
-            onBackClick = {},
-            onAccept = {},
-            onReject = {},
-            onMoveToNextStatus = {},
-            onNameChange = {},
-            onPhoneChange = {},
-            onDispatch = { _, _ -> }
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun VendorOrderDetailPreparingPreview() {
-    val sampleOrder = Order(
-        orderId = "ord_1",
-        restaurantId = "rest_1",
-        customerId = "user_1",
-        orderStatus = OrderStatus.CONFIRMED,
-        orderType = OrderType.PICKUP,
-        placedAt = Date(),
-        statusHistory = listOf(
-            StatusUpdate(OrderStatus.PENDING, Date()),
-            StatusUpdate(OrderStatus.CONFIRMED, Date())
-        )
-    )
-
-    MenuLiveTheme {
-        OrderDetailContent(
-            uiState = VendorOrderDetailUiState(
-                order = sampleOrder,
-                items = listOf(
-                    OrderItem(
-                        orderItemId = "item_1",
-                        orderId = "ord_1",
-                        menuItemId = "menu_1",
-                        name = "Chips",
-                        unitPrice = 8000.0,
-                        quantity = 1
-                    )
-                ),
-                total = 8000.0
-            ),
-            nextStatusLabel = "Start Preparing",
-            showDispatchForm = false,
-            deliveryName = "",
-            deliveryPhone = "",
-            onBackClick = {},
-            onAccept = {},
-            onReject = {},
-            onMoveToNextStatus = {},
-            onNameChange = {},
-            onPhoneChange = {},
-            onDispatch = { _, _ -> }
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun VendorOrderDetailDispatchPreview() {
-    val sampleOrder = Order(
-        orderId = "ord_1",
-        restaurantId = "rest_1",
-        customerId = "user_1",
-        orderStatus = OrderStatus.READY,
-        orderType = OrderType.DELIVERY,
-        placedAt = Date(),
-        statusHistory = listOf(
-            StatusUpdate(OrderStatus.PENDING, Date()),
-            StatusUpdate(OrderStatus.CONFIRMED, Date()),
-            StatusUpdate(OrderStatus.READY, Date())
-        )
-    )
-
-    MenuLiveTheme {
-        OrderDetailContent(
-            uiState = VendorOrderDetailUiState(
-                order = sampleOrder,
-                items = emptyList(),
-                total = 0.0
-            ),
-            nextStatusLabel = null,
-            showDispatchForm = true,
-            deliveryName = "John Doe",
-            deliveryPhone = "+256 700 000 000",
-            onBackClick = {},
-            onAccept = {},
-            onReject = {},
-            onMoveToNextStatus = {},
-            onNameChange = {},
-            onPhoneChange = {},
-            onDispatch = { _, _ -> }
-        )
     }
 }

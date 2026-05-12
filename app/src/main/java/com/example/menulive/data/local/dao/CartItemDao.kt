@@ -16,4 +16,6 @@ interface CartItemDao {
     @Delete
     suspend fun deleteCartItem(cartItem: CartItem)
 
+    @Query("SELECT * FROM cart_items WHERE cartId = :cartId AND menuItemId = :menuItemId LIMIT 1")
+    suspend fun getCartItem(cartId: String, menuItemId: String): CartItem?
 }

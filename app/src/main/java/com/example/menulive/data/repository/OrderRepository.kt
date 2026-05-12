@@ -4,6 +4,7 @@ import com.example.menulive.data.local.dao.OrderDao
 import com.example.menulive.data.local.dao.OrderItemDao
 import com.example.menulive.data.mapper.toFirestoreMap
 import com.example.menulive.data.mapper.toOrder
+import com.example.menulive.data.mapper.toOrderItem
 import com.example.menulive.data.model.Order
 import com.example.menulive.data.model.OrderItem
 import com.example.menulive.data.model.OrderStatus
@@ -24,6 +25,19 @@ class OrderRepository(
     private val externalScope: CoroutineScope
 ) {
 
+    private suspend fun syncOrderItems(orderId: String) {
+        val itemSnapshot = firestore.collection("orders")
+            .document(orderId)
+            .collection("items")
+            .get()
+            .await()
+        val items = itemSnapshot.documents
+            .mapNotNull { it.data?.toOrderItem() }
+        if (items.isNotEmpty()) {
+            orderItemDao.insertOrderItems(items)
+        }
+    }
+
     /**
      * Start listening to Firestore changes for a specific user.
      */
@@ -40,6 +54,7 @@ class OrderRepository(
                     snapshot?.documents?.forEach { doc ->
                         doc.data?.toOrder()?.let { order ->
                             orderDao.insertOrder(order)
+                            syncOrderItems(order.orderId)
                         }
                     }
                 }
@@ -64,6 +79,7 @@ class OrderRepository(
                     snapshot?.documents?.forEach { doc ->
                         doc.data?.toOrder()?.let { order ->
                             orderDao.insertOrder(order)
+                            syncOrderItems(order.orderId)
                         }
                     }
                 }
@@ -95,6 +111,17 @@ class OrderRepository(
             .set(order.toFirestoreMap())
             .await()
 
+        val itemsCollection = firestore.collection("orders")
+            .document(order.orderId)
+            .collection("items")
+
+        items.forEach { item ->
+            itemsCollection
+                .document(item.orderItemId)
+                .set(item.toFirestoreMap())
+                .await()
+        }
+
         // 2. Local update
         orderDao.insertOrder(order)
         orderItemDao.insertOrderItems(items)
@@ -106,10 +133,16 @@ class OrderRepository(
         currentHistory: List<StatusUpdate>
     ) {
         val updatedHistory = currentHistory + StatusUpdate(newStatus, Date())
-        
+        val historyPayload = updatedHistory.map {
+            mapOf(
+                "status" to it.status.name,
+                "time" to it.time
+            )
+        }
+
         // Update Firestore
         firestore.collection("orders").document(orderId)
-            .update("orderStatus", newStatus, "statusHistory", updatedHistory)
+            .update("orderStatus", newStatus.name, "statusHistory", historyPayload)
             .await()
 
         // Update Local
@@ -122,7 +155,18 @@ class OrderRepository(
         deliveryPersonName: String,
         deliveryPersonPhone: String
     ) {
-        // Update Firestore would be here too
+        firestore.collection("orders")
+            .document(orderId)
+            .update(
+                "deliveryPerson",
+                mapOf(
+                    "id" to deliveryPersonId,
+                    "name" to deliveryPersonName,
+                    "phoneNumber" to deliveryPersonPhone
+                )
+            )
+            .await()
+
         orderDao.updateDeliveryPerson(
             orderId,
             deliveryPersonId,
@@ -133,11 +177,36 @@ class OrderRepository(
 
     suspend fun completeOrder(orderId: String, currentHistory: List<StatusUpdate>) {
         val updatedHistory = currentHistory + StatusUpdate(OrderStatus.COMPLETED, Date())
+        val historyPayload = updatedHistory.map {
+            mapOf(
+                "status" to it.status.name,
+                "time" to it.time
+            )
+        }
+        firestore.collection("orders").document(orderId)
+            .update(
+                "orderStatus", OrderStatus.COMPLETED.name,
+                "completedAt", Date(),
+                "statusHistory", historyPayload
+            )
+            .await()
         orderDao.completeOrder(orderId, OrderStatus.COMPLETED, Date(), updatedHistory)
     }
 
     suspend fun rejectOrder(orderId: String, currentHistory: List<StatusUpdate>) {
         val updatedHistory = currentHistory + StatusUpdate(OrderStatus.REJECTED, Date())
+        val historyPayload = updatedHistory.map {
+            mapOf(
+                "status" to it.status.name,
+                "time" to it.time
+            )
+        }
+        firestore.collection("orders").document(orderId)
+            .update(
+                "orderStatus", OrderStatus.REJECTED.name,
+                "statusHistory", historyPayload
+            )
+            .await()
         orderDao.updateOrderStatus(orderId, OrderStatus.REJECTED, updatedHistory)
     }
 

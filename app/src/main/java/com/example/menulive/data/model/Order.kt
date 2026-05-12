@@ -31,10 +31,10 @@ data class OrderItem(
     val orderId : String,
     val menuItemId: String,
     val name: String,
-    val unitPrice: Double,
+    val unitPrice: Int,
     val quantity: Int
 ) {
-    val subtotal: Double get() = unitPrice * quantity
+    val subtotal: Int get() = unitPrice * quantity
 }
 
 
@@ -61,6 +61,3 @@ enum class OrderType {
     PICKUP,
     DELIVERY
 }
-
-
-
