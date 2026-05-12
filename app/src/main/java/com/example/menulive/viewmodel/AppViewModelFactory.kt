@@ -12,7 +12,9 @@ import com.example.menulive.viewmodel.customer.orders.OrderViewModel
 import com.example.menulive.viewmodel.profile.ProfileViewModel
 import com.example.menulive.viewmodel.customer.search.SearchViewModel
 import com.example.menulive.viewmodel.location.LocationViewModel
-import com.example.menulive.viewmodel.vendor.VendorDashboardViewModel
+import com.example.menulive.viewmodel.vendor.menu.MenuViewModel
+import com.example.menulive.viewmodel.vendor.dashboard.VendorDashboardViewModel
+import com.example.menulive.viewmodel.vendor.orders.VendorOrderViewModel
 
 class AppViewModelFactory(
     private val menuRepo: MenuRepository,
@@ -56,7 +58,6 @@ class AppViewModelFactory(
                     cartRepository = cartRepo,
                     orderRepository = orderRepo,
                     userRepository = userRepo,
-                    restaurantId = requireId(restaurantId, "restaurantId"),
                     customerId = requireId(userId, "customerId")
                 )
 
@@ -76,10 +77,25 @@ class AppViewModelFactory(
 
             modelClass.isAssignableFrom(VendorDashboardViewModel::class.java) ->
                 VendorDashboardViewModel(
-                    restaurantId = userId ?: "res_1",
+                    vendorUserId = requireId(userId, "vendorUserId"),
                     orderRepository = orderRepo,
                     menuRepository = menuRepo,
                     restaurantRepository = restaurantRepo
+                )
+
+            modelClass.isAssignableFrom(MenuViewModel::class.java) ->
+                MenuViewModel(
+                    menuRepository = menuRepo,
+                    restaurantRepository = restaurantRepo,
+                    vendorUserId = requireId(userId, "vendorUserId")
+                )
+
+            modelClass.isAssignableFrom(VendorOrderViewModel::class.java) ->
+                VendorOrderViewModel(
+                    orderRepository = orderRepo,
+                    restaurantRepository = restaurantRepo,
+                    userRepository = userRepo,
+                    vendorUserId = requireId(userId, "vendorUserId")
                 )
 
             modelClass.isAssignableFrom(LocationViewModel::class.java) ->

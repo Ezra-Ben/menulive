@@ -6,6 +6,7 @@ import com.example.menulive.data.local.AppDatabase
 import com.example.menulive.data.repository.*
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,6 +17,7 @@ object AppContainer {
 
     private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
     private val auth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
+    private val storage: FirebaseStorage by lazy { FirebaseStorage.getInstance() }
 
     @Volatile
     private var userRepository: UserRepository? = null
@@ -76,6 +78,7 @@ object AppContainer {
                     restaurantDao = db.restaurantDao(),
                     categoryDao = db.categoryDao(),
                     firestore = firestore,
+                    storage = storage,
                     externalScope = externalScope
                 )
             }.also { restaurantRepository = it }
@@ -87,6 +90,7 @@ object AppContainer {
             menuRepository ?: MenuRepository(
                 menuItemDao = getDatabase(context).menuItemDao(),
                 firestore = firestore,
+                storage = storage,
                 externalScope = externalScope
             ).also { menuRepository = it }
         }

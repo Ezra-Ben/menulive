@@ -16,11 +16,11 @@ import java.util.Locale
 fun SharedOrderCard(
     order: Order,
     items: List<OrderItem>,
-    total: Double,
+    total: Int,
     title: String,
     onClick: () -> Unit
 ) {
-
+    val totalItems = items.sumOf { it.quantity }
     val itemTeaser = items.take(2).joinToString(", ") { it.name }
         .let { if (items.size > 2) "$it..." else it }
         .ifEmpty { "No items" }
@@ -46,7 +46,10 @@ fun SharedOrderCard(
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = itemTeaser, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = "$totalItems ${if (totalItems == 1) "item" else "items"}: $itemTeaser",
+                style = MaterialTheme.typography.bodyMedium
+            )
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),

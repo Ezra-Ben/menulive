@@ -9,25 +9,19 @@ data class Cart(
     @PrimaryKey
     val cartId:String,
     val customerId: String,
-    val restaurantId: String,
     val createdAt: Date = Date()
 )
 
 
-@Entity(tableName = "cart_items")
+@Entity(tableName = "cart_items", primaryKeys = ["cartId", "menuItemId"])
 data class CartItem(
-    @PrimaryKey
-    val cartItemId: String,
     val cartId: String,
     val menuItemId: String,
+    val restaurantId: String,
     val name: String,
     val quantity: Int,
-    val unitPrice: Double,
+    val unitPrice: Int,
     val addedAt: Date = Date()
 ){
-    val subtotal: Double get() = unitPrice * quantity
-
-    }
-
-
-
+    val subtotal: Int get() = unitPrice * quantity
+}

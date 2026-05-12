@@ -7,14 +7,13 @@ import com.example.menulive.data.model.CartItem
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
-class CartRepository(private val cartDao: CartDao,    private val cartItemDao: CartItemDao) {
+class CartRepository(private val cartDao: CartDao, private val cartItemDao: CartItemDao) {
 
-    suspend fun getOrCreateCart(customerId: String, restaurantId: String): Cart {
-        return cartDao.getCartByCustomerAndRestaurant(customerId, restaurantId) ?: run {
+    suspend fun getOrCreateCart(customerId: String): Cart {
+        return cartDao.getCartByCustomerId(customerId) ?: run {
             val newCart = Cart(
                 cartId = UUID.randomUUID().toString(),
-                customerId = customerId,
-                restaurantId = restaurantId
+                customerId = customerId
             )
             cartDao.insertCart(newCart)
             newCart
@@ -25,10 +24,12 @@ class CartRepository(private val cartDao: CartDao,    private val cartItemDao: C
         cartDao.deleteCart(cart)
     }
 
-
-
     fun getCartItems(cartId: String): Flow<List<CartItem>> {
         return cartDao.getCartItems(cartId)
+    }
+
+    suspend fun getCartItem(cartId: String, menuItemId: String): CartItem? {
+        return cartItemDao.getCartItem(cartId, menuItemId)
     }
 
     suspend fun addToCart(cartItem: CartItem) {

@@ -77,7 +77,6 @@ class AuthViewModel(
             _uiState.update { it.copy(error = "Please fill all fields") }
             return
         }
-
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             val result = authRepository.signIn(email, password)
@@ -95,7 +94,6 @@ class AuthViewModel(
             _uiState.update { it.copy(error = "Please fill all required fields") }
             return
         }
-
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             val result = authRepository.signUp(email, password, fullName, phoneNumber, role)
@@ -130,7 +128,6 @@ class AuthViewModel(
             }
         }
     }
-
     fun getPostSignInEvent(role: UserRole): AuthNavEvent {
         return if (role == UserRole.VENDOR) {
             AuthNavEvent.VENDOR_DASHBOARD

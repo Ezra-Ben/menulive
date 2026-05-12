@@ -6,6 +6,29 @@
       "email": "john@example.com",
       "phoneNumber": "+256700123456",
       "role": "CUSTOMER"
+    },
+    {
+      "userId": "vendor_3",
+      "fullName": "Vendor Test",
+      "email": "vendor@test.com",
+      "phoneNumber": "+256700999999",
+      "password": "123456",
+      "role": "VENDOR"
+    }
+  ,
+    {
+      "userId": "vendor_1",
+      "fullName": "Chicken Palace Owner",
+      "email": "vendor1@example.com",
+      "phoneNumber": "+256700111111",
+      "role": "VENDOR"
+    },
+    {
+      "userId": "vendor_2",
+      "fullName": "African Delights Owner",
+      "email": "vendor2@example.com",
+      "phoneNumber": "+256700222222",
+      "role": "VENDOR"
     }
   ],
   "categories": [

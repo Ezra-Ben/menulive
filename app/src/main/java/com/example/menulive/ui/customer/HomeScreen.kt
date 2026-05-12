@@ -34,6 +34,7 @@ import com.example.menulive.viewmodel.rememberAppViewModelFactory
 fun HomeScreen(
     onRestaurantClick: (String) -> Unit,
     onMenuItemClick: (String) -> Unit,
+    onCartClick: () -> Unit,
     paddingValues: PaddingValues,
     viewModel: HomeViewModel = run {
         val appFactory = rememberAppViewModelFactory()
@@ -50,7 +51,7 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(modifier = Modifier.height(16.dp))
-        HomeHeader()
+        HomeHeader(onCartClick = onCartClick)
 
         Spacer(modifier = Modifier.height(16.dp))
         HomeSearchBar(

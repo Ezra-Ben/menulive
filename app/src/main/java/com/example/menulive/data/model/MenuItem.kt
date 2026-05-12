@@ -32,7 +32,7 @@ data class MenuItem(
     val categoryId: Int = 0,
     val category: String = "", // Added category name for Firestore compatibility
     val imageUrl: String = "",
-    val price: Double = 0.0,
+    val price: Int = 0,
     val availabilityStatus: AvailabilityStatus = AvailabilityStatus.AVAILABLE,
     val quantityRemaining: Int = 0,
     val isActive: Boolean = true,

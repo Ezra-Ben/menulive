@@ -13,13 +13,14 @@ data class OrderHistoryUiState(
     val orders: List<Order> = emptyList(),
     val restaurantsById: Map<String, Restaurant> = emptyMap(),
     val itemsByOrderId: Map<String, List<OrderItem>> = emptyMap(),
-    val totalByOrderId: Map<String, Double> = emptyMap()
+    val totalByOrderId: Map<String, Int> = emptyMap()
 )
 
 data class OrderDetailUiState(
     val order: Order? = null,
     val items: List<OrderItem> = emptyList(),
-    val total: Double = 0.0
+    val total: Int = 0,
+    val isLoading: Boolean = false
 )
 
 
@@ -29,7 +30,11 @@ class OrderViewModel(
     private val restaurantRepository: RestaurantRepository
 ) : ViewModel() {
 
-
+    init {
+        viewModelScope.launch {
+            orderRepository.syncOrdersByUser(customerId).collect()
+        }
+    }
 
     val historyUiState: StateFlow<OrderHistoryUiState> =
         orderRepository.getOrdersByUser(customerId)
@@ -76,13 +81,14 @@ class OrderViewModel(
                 OrderDetailUiState(
                     order = order,
                     items = items,
-                    total = items.sumOf { it.subtotal }
+                    total = items.sumOf { it.subtotal },
+                    isLoading = false // Data received from flows
                 )
-            }
+            }.onStart { emit(OrderDetailUiState(isLoading = true)) }
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = OrderDetailUiState()
+            initialValue = OrderDetailUiState(isLoading = false)
         )
 
     fun selectOrder(orderId: String) {

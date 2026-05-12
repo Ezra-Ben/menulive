@@ -1,6 +1,6 @@
 package com.example.menulive.ui.customer.components.home.screens
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,13 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.menulive.data.model.AvailabilityStatus
+import com.example.menulive.ui.components.common.AppImage
+import com.example.menulive.viewmodel.customer.cart.CartViewModel
 import com.example.menulive.viewmodel.customer.home.MenuItemViewModel
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
 
@@ -33,6 +33,7 @@ import com.example.menulive.viewmodel.rememberAppViewModelFactory
 @Composable
 fun MenuItemScreen(
     itemId: String,
+    customerId: String,
     navController: NavController,
     modifier: Modifier = Modifier
 ) {
@@ -67,27 +68,44 @@ fun MenuItemScreen(
                 CircularProgressIndicator()
             }
         } else {
+            val cartViewModel: CartViewModel = viewModel(
+                factory = rememberAppViewModelFactory(
+                    userId = customerId
+                )
+            )
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
             ) {
-                // Item Image
-                val context = LocalContext.current
-                val imageResId = context.resources.getIdentifier(menuItem.imageUrl, "drawable", context.packageName)
-                if (imageResId != 0) {
-                    Image(
-                        painter = painterResource(id = imageResId),
-                        contentDescription = menuItem.name,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(280.dp)
-                            .padding(16.dp)
-                            .clip(RoundedCornerShape(24.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                }
+                AppImage(
+                    imageUrl = menuItem.imageUrl,
+                    contentDescription = menuItem.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(280.dp)
+                        .padding(16.dp)
+                        .clip(RoundedCornerShape(24.dp)),
+                    fallback = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(280.dp)
+                                .padding(16.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = menuItem.name,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                )
 
                 Column(
                     modifier = Modifier
@@ -186,14 +204,17 @@ fun MenuItemScreen(
 
                     // Add to Cart Button
                     Button(
-                        onClick = { /* TODO: Add to cart implementation */ },
+                        onClick = {
+                            cartViewModel.addItem(menuItem, uiState.quantity)
+                            navController.navigate("cart")
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
                         shape = RoundedCornerShape(16.dp),
                         enabled = menuItem.availabilityStatus != AvailabilityStatus.NOT_AVAILABLE
                     ) {
-                        val totalPrice = (menuItem.price * uiState.quantity).toInt()
+                        val totalPrice = menuItem.price * uiState.quantity
                         Text(
                             text = if (menuItem.availabilityStatus == AvailabilityStatus.NOT_AVAILABLE) 
                                 "Out of Stock" 

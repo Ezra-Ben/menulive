@@ -1,7 +1,5 @@
 package com.example.menulive.ui.customer.components.home.screens
 
-import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -39,11 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.menulive.ui.components.common.AppImage
 import com.example.menulive.ui.customer.components.home.MenuItemCard
 import com.example.menulive.viewmodel.customer.home.RestaurantViewModel
 import com.example.menulive.viewmodel.rememberAppViewModelFactory
@@ -54,9 +49,8 @@ fun RestaurantScreen(
     restaurantId: String,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
-    onMenuItemClick: (String) -> Unit,
+    onMenuItemClick: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val appFactory = rememberAppViewModelFactory(restaurantId = restaurantId)
     val viewModel: RestaurantViewModel = viewModel(factory = appFactory)
     val uiState by viewModel.uiState.collectAsState()
@@ -90,28 +84,26 @@ fun RestaurantScreen(
                         .fillMaxWidth()
                         .height(220.dp)
                 ) {
-                    val imageResId = context.resources.getIdentifier(restaurant.imageUrl, "drawable", context.packageName)
-                    if (imageResId != 0) {
-                        Image(
-                            painter = painterResource(id = imageResId),
-                            contentDescription = "Restaurant header",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = restaurant.name,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                    AppImage(
+                        imageUrl = restaurant.imageUrl,
+                        contentDescription = "Restaurant header",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                        fallback = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = restaurant.name,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
-                    }
+                    )
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -296,29 +288,6 @@ fun RestaurantScreen(
             item {
                 Spacer(modifier = Modifier.height(80.dp))
             }
-        }
-
-        // Order button
-        Button(
-            onClick = {
-                Toast.makeText(context, "Order summary coming soon", Toast.LENGTH_SHORT).show()
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .height(56.dp)
-                .align(Alignment.BottomCenter),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
-            )
-        ) {
-            Text(
-                "Order for Pickup",
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
-            )
         }
     }
 }

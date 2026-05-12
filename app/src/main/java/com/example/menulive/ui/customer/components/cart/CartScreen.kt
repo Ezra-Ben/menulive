@@ -15,13 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.menulive.data.model.CartItem
 import com.example.menulive.data.model.OrderType
-import com.example.menulive.ui.theme.MenuLiveTheme
 import com.example.menulive.viewmodel.customer.cart.CartViewModel
-import androidx.compose.ui.tooling.preview.Preview
-
-
-
-
 
 @Composable
 fun CartScreen(
@@ -29,7 +23,6 @@ fun CartScreen(
     onOrderPlaced: () -> Unit,
     onChangeAddress: () -> Unit
 ) {
-
     val uiState by viewModel.uiState.collectAsState()
     val savedAddress by viewModel.savedAddress.collectAsState()
 
@@ -56,7 +49,7 @@ fun CartScreenContent(
     cartItems: List<CartItem>,
     orderType: OrderType,
     deliveryAddress: String,
-    total: Double,
+    total: Int,
     canCheckout: Boolean,
     onIncrement: (CartItem) -> Unit,
     onDecrement: (CartItem) -> Unit,
@@ -77,7 +70,6 @@ fun CartScreenContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-
         if (cartItems.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -92,22 +84,21 @@ fun CartScreenContent(
             return
         }
 
-    LazyColumn(
-        modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(cartItems) { cartItem ->
-            CartItemCard(
-                cartItem = cartItem,
-                onIncrement = { onIncrement(cartItem) },
-                onDecrement = { onDecrement(cartItem) },
-                onRemove = { onRemove(cartItem) }
-            )
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(cartItems) { cartItem ->
+                CartItemCard(
+                    cartItem = cartItem,
+                    onIncrement = { onIncrement(cartItem) },
+                    onDecrement = { onDecrement(cartItem) },
+                    onRemove = { onRemove(cartItem) }
+                )
+            }
         }
-    }
 
         Spacer(modifier = Modifier.height(16.dp))
-
 
         Text(text = "Order Type", style = MaterialTheme.typography.titleMedium)
 
@@ -128,7 +119,6 @@ fun CartScreenContent(
             )
         }
 
-
         if (orderType == OrderType.DELIVERY) {
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -138,7 +128,6 @@ fun CartScreenContent(
             )
 
             Spacer(modifier = Modifier.height(4.dp))
-
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -161,7 +150,6 @@ fun CartScreenContent(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-
 
         HorizontalDivider()
 
@@ -220,7 +208,7 @@ fun CartItemCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = onDecrement,
-                    enabled = cartItem.quantity > 1   // greyed out at 1
+                    enabled = cartItem.quantity > 1
                 ) {
                     Icon(Icons.Default.Remove, contentDescription = "Decrease")
                 }
@@ -236,10 +224,9 @@ fun CartItemCard(
                 }
             }
 
-            // Delete button
             IconButton(onClick = onRemove) {
                 Icon(
-                    Icons.Default.Delete,
+                    imageVector = Icons.Default.Delete,
                     contentDescription = "Remove item",
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -247,8 +234,6 @@ fun CartItemCard(
         }
     }
 }
-
-
 
 @Composable
 fun OrderTypeButton(
@@ -273,48 +258,5 @@ fun OrderTypeButton(
         ) {
             Text(label)
         }
-    }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-fun CartScreenPreview() {
-    val sampleItems = listOf(
-        CartItem(
-            cartItemId = "item_1",
-            cartId = "cart_1",
-            menuItemId = "menu_1",
-
-            name = "Rolex",
-            unitPrice = 5000.00,
-            quantity = 2
-
-        ),
-        CartItem(
-            cartItemId = "item_2",
-            cartId = "cart_1",
-            menuItemId = "menu_2",
-
-            name = "Chips",
-            unitPrice = 8000.00,
-            quantity = 1
-        )
-    )
-
-    MenuLiveTheme {
-        CartScreenContent(
-            cartItems = sampleItems,
-            orderType = OrderType.DELIVERY,
-            deliveryAddress = "Kampala Road, Nakasero",
-            total = 18000.00,
-            canCheckout = true,
-            onIncrement = {},
-            onDecrement = {},
-            onRemove = {},
-            onOrderTypeChange = {},
-            onAddressChange = {},
-            onPlaceOrder = {}
-        )
     }
 }
